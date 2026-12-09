@@ -1,0 +1,19 @@
+# macOS
+.DS_Store
+
+# JS/TS tooling
+node_modules/
+
+# Firmware build outputs (rebuild with: node generator/mithril.ts --compile)
+*.bin
+*.hex
+*.elf
+.build/
+
+# Unpacked Windows MSIs from a release
+lpusuml/
+lpusuml.zip
+
+# Corpora are downloaded or built, not committed: node analysis/fetch-data.ts, node analysis/build-code-corpus.ts
+analysis/data/
+analysis/.cache/

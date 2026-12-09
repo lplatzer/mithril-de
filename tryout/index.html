@@ -1,0 +1,1139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout Try-Out</title>
+<style>
+:root {
+  --bg: #2b2d31; --panel: #36383e; --line: #4b4e56; --text: #e6e6e6; --dim: #a4a7ae; --faint: #6f727a;
+  --ok: #9ea8ff; --bad: #ff7f7f; --sym: #f2c063; --thumb: #6fd6e8; --accent: #7fd1ae;
+  --a: #79b8ff; --b: #ff9a8b; --c: #c3a6ff; --d: #8fd694;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 15px; margin: 28px 0 10px; color: var(--dim); font-weight: 600; }
+p { margin: 0 0 10px; }
+a { color: var(--ok); }
+.lead { color: var(--dim); margin-bottom: 20px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; background: transparent; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #17211c; font-weight: 600; }
+button, select, textarea, input { font: inherit; color: var(--text); }
+button { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 7px 12px; cursor: pointer; }
+button:hover { border-color: var(--dim); }
+button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #17211c; font-weight: 600; padding: 9px 18px; }
+select, textarea, input { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; }
+select { max-width: 100%; }
+textarea { width: 100%; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.family { color: var(--faint); font-size: 12px; margin: 10px 0 5px; }
+.chip { padding: 3px 9px; font-size: 13px; border-radius: 14px; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #17211c; font-weight: 600; }
+.chip .ord { font-weight: 700; margin-right: 5px; }
+.previews { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; }
+.preview { background: var(--panel); border-radius: 8px; padding: 10px 12px; }
+.preview h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; }
+.grid { display: grid; grid-template-columns: repeat(6, 26px) 12px repeat(6, 26px); gap: 2px; }
+.grid span { height: 26px; display: flex; align-items: center; justify-content: center; background: #2b2d31; border-radius: 3px; font-size: 14px; }
+.grid span.empty { background: transparent; }
+.grid span.gap { background: transparent; }
+.thumbline { color: var(--dim); font-size: 12px; margin-top: 6px; }
+.warn { color: var(--sym); font-size: 13px; margin: 8px 0 0; }
+details { margin-top: 12px; }
+summary { cursor: pointer; color: var(--dim); }
+.note { color: var(--dim); font-size: 13px; }
+.src { font-size: 13px; color: var(--dim); margin-top: 6px; }
+ul.plain { margin: 0; padding-left: 18px; }
+table { border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+th, td { text-align: left; padding: 4px 14px 4px 0; border-bottom: 1px solid var(--line); }
+th { color: var(--dim); font-weight: 500; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+#overlay { position: fixed; inset: 0; background: var(--bg); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px; overflow: auto; }
+#overlay.open { display: flex; }
+.topbar { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: center; margin-bottom: 26px; font-size: 14px; color: var(--dim); }
+.tag { font-weight: 700; padding: 2px 10px; border-radius: 12px; color: #17211c; }
+.typing { width: fit-content; max-width: 100%; text-align: left; font-size: clamp(12px, 2.6vw, 30px); line-height: 1.25; }
+.tr { margin-bottom: 22px; white-space: pre; min-height: 2.6em; }
+.tr span { display: inline-block; width: 1ch; text-align: center; }
+.tr.next { opacity: .35; }
+.keys span { position: relative; }
+.real { color: var(--dim); margin-top: 2px; opacity: .6; }
+.c-sym { color: var(--sym); }
+.c-thumb { color: var(--thumb); }
+.c-umlaut { text-decoration: underline dotted; text-underline-offset: 4px; }
+.c-adaptive { color: var(--accent); text-decoration: underline wavy; text-underline-offset: 4px; }
+.c-offgrid, .c-enter { color: var(--faint); }
+.m1 { color: var(--ok); }
+.m2 { color: var(--bad); }
+.m2.blank { background: #6b3a3a; }
+.cursor { box-shadow: inset 0 -3px 0 var(--accent); }
+.board { margin: 8px 0 18px; display: grid; grid-template-columns: repeat(6, 44px) 18px repeat(6, 44px); gap: 3px; }
+.board div { height: 44px; background: var(--panel); border-radius: 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 16px; line-height: 1.1; }
+.board div small { font-size: 10px; color: var(--faint); }
+.board div.gap, .board div.none { background: transparent; }
+.board div.hit { background: var(--accent); color: #17211c; }
+.board div.hit small { color: #17211c; }
+.board.sym div:not(.gap):not(.none):not(.hit) { color: var(--sym); }
+.layerline { font-size: 12px; color: var(--dim); text-align: center; min-height: 18px; margin-bottom: 4px; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.rate { display: none; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 20px; }
+.rate.open { display: flex; }
+.rate .opts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.rate .word { font-size: 30px; }
+.result { width: 100%; max-width: 620px; }
+kbd { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; font: inherit; font-size: .9em; }
+@media (max-width: 640px) {
+  .board { grid-template-columns: repeat(6, minmax(0, 1fr)) 6px repeat(6, minmax(0, 1fr)); width: 100%; }
+  .board div { font-size: 13px; height: 36px; }
+  .grid { grid-template-columns: repeat(6, 21px) 6px repeat(6, 21px); }
+  .grid span { height: 22px; font-size: 12px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Layout Try-Out</h1>
+  <p class="lead">Keep your QWERTY muscle memory and your fingers make the moves of the layout you pick. Type the bright row; the dim row is the real text you are writing.</p>
+
+  <div class="row">
+    <div class="seg" id="mode" role="group" aria-label="Mode">
+      <button data-v="text">Type real text</button>
+      <button data-v="duel">KeyDuel: rate two layouts</button>
+    </div>
+    <div class="seg" id="board" role="group" aria-label="Keyboard">
+      <button data-v="split">Split (Moonlander, Voyager)</button>
+      <button data-v="regular">Regular ISO</button>
+      <button data-v="firmware">Already remapped by the keyboard</button>
+    </div>
+    <label id="thumbLabel">Thumb letter on <select id="thumbKey" aria-label="Thumb letter key"></select></label>
+  </div>
+
+  <h2 id="layoutsHeading">Layouts</h2>
+  <div id="layoutChips"></div>
+  <details id="customBox">
+    <summary>Add your own layout</summary>
+    <p class="note">Three rows, left and right hand separated by a space, with · for an empty key. An optional fourth line holds a right-thumb letter. The try-out site's spaced format also works.</p>
+    <textarea id="customInput" rows="4" spellcheck="false" placeholder="q.ouü vdclfß&#10;haei, gtrnsj&#10;käöyx bpmwz"></textarea>
+    <p><button id="customAdd">Add layout</button></p>
+  </details>
+  <div class="previews" id="previews"></div>
+  <p class="warn" id="warnings"></p>
+
+  <section id="textPanel">
+    <h2>Text</h2>
+    <div class="row">
+      <select id="textSelect" aria-label="Text"></select>
+    </div>
+    <p class="src" id="textSource"></p>
+    <textarea id="textInput" rows="7" spellcheck="false" aria-label="Text to type"></textarea>
+    <div class="row" style="margin-top:10px">
+      <label>Words <select id="omit">
+        <option value="none">Keep all</option>
+        <option value="qwerty">Skip words typed the same as on QWERTY</option>
+        <option value="layouts">Skip words typed the same on all chosen layouts</option>
+      </select></label>
+      <label>Order <select id="order">
+        <option value="keep">Keep</option>
+        <option value="shuffle">Shuffle</option>
+      </select></label>
+      <label id="compareLabel">Several layouts <select id="compare">
+        <option value="text">Whole text on each, in turn</option>
+        <option value="sentence">Take turns every sentence or line</option>
+        <option value="word">Take turns every word</option>
+      </select></label>
+    </div>
+    <p style="margin-top:16px"><button class="primary" id="startText">Start typing</button></p>
+  </section>
+
+  <section id="duelPanel" hidden>
+    <h2>Duel</h2>
+    <p class="note">The first layout you pick is A, the second is B. Type each word on A, then on B, then rate which felt better. Judge the finger movement, not the speed. The first 25 words are the quick check; carry on to 100 if the result is close.</p>
+    <div class="row">
+      <label>Word list <select id="duelLang"><option value="de">German</option><option value="en">English</option></select></label>
+      <label>Times per layout <select id="duelRepeats"><option>2</option><option selected>3</option><option>5</option></select></label>
+      <button class="primary" id="startDuel">Start or continue</button>
+      <button id="resetDuel">Clear these ratings</button>
+    </div>
+    <div id="duelResults"></div>
+    <div class="row" style="margin-top:12px">
+      <label>German share of the mix <input id="mixDe" type="number" min="0" max="100" step="5" value="50" style="width:80px">%</label>
+    </div>
+    <p id="mixResult" class="note" style="margin-top:8px"></p>
+  </section>
+
+  <h2>How keys map</h2>
+  <ul class="plain note">
+    <li><b>Letters:</b> keys are matched by position, so this works under any input source. On a split board, use your QWERTY layer with no layers toggled on.</li>
+    <li><b style="color:var(--sym)">Amber</b> is a symbol on your Sym layer. Press the key without holding anything, because holding your current layer key would send a different key. On a regular board you can hold Option for the real chord.</li>
+    <li><span class="c-umlaut">Dotted</span> is an umlaut on a layout with no umlaut key, typed on the vowel (ß on s). Option is optional.</li>
+    <li><b style="color:var(--thumb)">Blue</b> is a thumb letter. A left-thumb letter (r on Mithril DE and Vibranium-vv DE) goes on Space on split boards, the big left thumb key on your QWERTY layer, and space moves to Enter, the big right one, as on the real layout; line breaks are typed with Enter too. On regular keyboards it goes on left ⌘ on regular keyboards. A right-thumb letter goes on Enter or right Option. Pick another key next to the keyboard buttons. ⌘ turns fast rolls into shortcuts (⌘Space, ⌘W, ⌘Q); run <kbd>tryout/thumb-key.sh on</kbd> and pick F13 to use the ⌘ position safely, and <kbd>tryout/thumb-key.sh off</kbd> when you're done.</li>
+    <li><span class="c-adaptive">Wavy green</span> is an adaptive key: on Vibranium-vv DE, u right after a is typed on the ö key, which the firmware turns into u.</li>
+    <li><b>Outer columns:</b> layouts with a letter on the outer left column use Delete and left Shift on split boards, Tab and left Shift on regular ones. If both Shift keys hold letters, capitals count without Shift.</li>
+    <li><b>Already remapped by the keyboard:</b> for a board flashed with the layout (or a layer of it). Type normally; each character is compared with the text, as on TypeRacer. Thumb, layer and adaptive hints still show what the firmware expects.</li>
+    <li><b>□</b> is a letter that has no key on the grid, and any key counts for it.</li>
+    <li>Layouts in this list only carry the punctuation scored in the analysis. Anything else uses the Sym layer, so symbols compare fairly.</li>
+    <li>Home row mods can't be tried here. Shift+, and Shift+. appear as the shifted key, like any capital.</li>
+  </ul>
+
+  <h2>Credits</h2>
+  <p class="note">Idea and flow from <a href="https://keyboard-layout-try-out.pages.dev/">Keyboard Layout Try Out</a> by Paul Morris (<a href="https://gitlab.com/paulmorris/keyboard-layout-try-out">source</a>). This is a separate implementation that shares no code with it. Word lists, weights and scoring are from <a href="https://github.com/rpnfan/KeyDuel">KeyDuel</a> by Peter Paul, MIT licensed (see tryout/keyduel-LICENSE).</p>
+</main>
+
+<div id="overlay" role="dialog" aria-modal="true" aria-label="Typing">
+  <div class="topbar" id="topbar"></div>
+  <div class="rate" id="rate" aria-live="polite"></div>
+  <div class="typing" id="typing"></div>
+  <div class="layerline" id="layerline"></div>
+  <div class="board" id="liveBoard" aria-hidden="true"></div>
+  <div class="result" id="result"></div>
+  <div class="controls">
+    <button id="restart">Restart</button>
+    <button id="exit">Exit (Esc)</button>
+  </div>
+</div>
+<script>window.TRYOUT = {"layouts":[{"name":"Mithril DE","family":"Hands Down with umlauts","rows":["x w p g d j  ö . # ä z /","· c n s t k  , i e a h ß","q y b f m v  ü u o - l '"],"note":"Hands Down Mithril with umlauts on the base layer and z↔j. r is on the left thumb. Its own symbol layer, as flashed by generator/mithril.ts.","shift":{";":",",":":".","\"":"'","_":"-","?":"/"},"thumb":"r","thumbSide":"left","sym":[[null,"#","_","?","/","`","$",">","\u003c","@","\\",null],[null,"\"","(","[","{",";","-","}","]",")","*","§"],[null,"'","%","~","+",":","&","|","^","!","=",null]]},{"name":"Vibranium-vv DE","family":"Hands Down with umlauts","rows":["x z w m g j  ü . ö - b #","· s c n t k  , a e i h '","ß v f l d q  ä u o y p /"],"note":"Hands Down Vibranium-vv with umlauts on the base layer and z↔x. r is on the left thumb; u after a is typed on the ö key.","shift":{";":",",":":".","\"":"'","_":"-","?":"/"},"thumb":"r","thumbSide":"left","adaptive":[["a","ö","u"]]},{"name":"EnDeu-Y","family":"German and English","rows":["q.ouü vdclfß","haei, gtrnsj","käöyx bpmwz'"]},{"name":"EnDeu native","family":"German and English","rows":["q.ouy vdclfß","haei, gtrnsj","käöüx bpmwz"]},{"name":"Colemak-DH","family":"English first","rows":["qwfpb jluy·","arstg mneio","zxcdv kh,.·"]},{"name":"Canary","family":"English first","rows":["wlypb zfou·","crstg mneia","qjvdk xh·,."]},{"name":"Graphite","family":"English first","rows":["bldwz ·fouj","nrtsg yhaei,","qxmcv kp.··"]},{"name":"Gallium","family":"English first","rows":["bldcv jyou,","nrtsg phaei","xqmwz kf··."]},{"name":"Focal","family":"English first","rows":["vlhgk qfouj","srntb ycaei","zxmdp ·w.·,"]},{"name":"Sturdy","family":"English first","rows":["vmlcp xfouj","strdy .naei","zkqgw bh··,"]},{"name":"Engram","family":"English first","rows":["byou· ·ldwvz","ciea, .htsnq","gxjk· ·rmfp"]},{"name":"HD Neu","family":"Hands Down","rows":["wfmpv ·.q·'","rsntk ,aeih","xcldg -uoyb"],"note":"z,j off-grid"},{"name":"HD Vibranium-vv (official)","family":"Right-thumb letter","rows":["xwmg· ·.·jb","scntk ,aeih","vpld· -uoyf"],"thumb":"r","note":"q,z off-grid (combos)"},{"name":"Your layer 8 (z for j)","family":"Right-thumb letter","rows":["xwmg· ·.·zb","scntk ,aeih","vpld· -uoyf"],"thumb":"r","note":"q,j off-grid"},{"name":"HD Titanium","family":"Right-thumb letter","rows":["jgmpv ;.···","scntk ,aeih","xfldw -uoyb"],"thumb":"r","note":"q,z off-grid"},{"name":"HD Rhodium","family":"Right-thumb letter","rows":["pxhgj ;.···","csntk ,aeim","bfldv -uoyw"],"thumb":"r","note":"q,z off-grid"},{"name":"HD Promethium","family":"Right-thumb letter","rows":["fpdlx ;uoyb","snthk ,aeicz","vwgmj -.···"],"thumb":"r","note":"q off-grid"},{"name":"Enthium","family":"Right-thumb letter","rows":["qyou- xldwz","bciea, khtnsv","··=.; jmgpf"],"thumb":"r"},{"name":"KOY","family":"German and English","rows":["k.o,y vgclz","haeiu dtrnsf","xq··· bpwmj"]},{"name":"AdNW","family":"German and English","rows":["ku·.· vgcljf","hieao dtrns","xy·,q bpwmz"]},{"name":"KOU","family":"German and English","rows":["k.ou· qgclfj","haeiy btrns","zx,·· pdwmv"]},{"name":"XOY","family":"German and English","rows":["x.o,y vgclj","haeiu dtrnsf","kq··· bpwmz"]},{"name":"Noted","family":"German and English","rows":["zyuaq pbmlfj","csieo dtnrh","vx··· wg,.k"]},{"name":"Bone","family":"German and English","rows":["jduax phlmw","ctieo bnrsgq","fv··· yz,.k"]},{"name":"Neo2","family":"German and English","rows":["xvlcw khgfq","uiaeo snrtdy","···pz bm,.j"]},{"name":"anymak:END","family":"German and English","rows":["qkouy vdclfj","haei, gtrns","·z'.x bpmw·"]},{"name":"Pit-2.0","family":"German and English","rows":["qkouy vdclj","haeif gtrns","z,.x· bpmw·"]},{"name":"QOU-1.2","family":"German and English","rows":["q·ouy vdcljz","haei· gtrnsf","kx.,· bpmw·"]},{"name":"KOY30variant","family":"German and English","rows":["kfouy vdclj","haei, gtrns","xq.z· bpwm·"]},{"name":"EnDeu (umlauts on vowels)","family":"German and English","rows":["q.ouy vdclf","haei, gtrnsj","k···x bpmwz"]},{"name":"AdNW native","family":"German and English","rows":["kuü.ä vgcljf","hieao dtrnsß","xyö,q bpwmz"]},{"name":"KOY native","family":"German and English","rows":["k.o,y vgclßz","haeiu dtrnsf","xqäüö bpwmj"]},{"name":"KOU native","family":"German and English","rows":["k.ouä qgclfj","haeiy btrnsß","zx,üö pdwmv"]},{"name":"Noted native","family":"German and English","rows":["zyuaq pbmlfj","csieo dtnrhß","vxüäö wg,.k"]},{"name":"Bone native","family":"German and English","rows":["jduax phlmwß","ctieo bnrsgq","fvüäö yz,.k"]},{"name":"QWERTY","family":"Baseline","rows":["qwert yuiop","asdfg hjkl;'","zxcvb nm,./"],"us":true}],"sym":[[null,"!","\u003c",">","-","^","$","_","&","|","\\",null],[null,"'","(","[","{","=",":","}","]",")","\"",null],[null,"~","+","*","/","`","?",";","#","@","%",null]],"texts":[{"id":"en-austen","lang":"en","board":"regular","kind":"prose","title":"Austen, Pride and Prejudice","source":"https://www.gutenberg.org/ebooks/1342","license":"Project Gutenberg, public domain","text":"It is a truth universally acknowledged, that a single man in possession of a good fortune must be in want of a wife. However little known the feelings or views of such a man may be on his first entering a neighbourhood, this truth is so well fixed in the minds of the surrounding families, that he is considered as the rightful property of some one or other of their daughters. “My dear Mr. Bennet,” said his lady to him one day, “have you heard that Netherfield Park is let at last?” Mr. Bennet replied that he had not. “But it is,” returned she; “for Mrs. Long has just been here, and she told me all about it.” Mr. Bennet made no answer. “Do not you want to know who has taken it?” cried his wife, impatiently."},{"id":"en-holmes","lang":"en","board":"regular","kind":"prose","title":"Doyle, A Scandal in Bohemia","source":"https://www.gutenberg.org/ebooks/1661","license":"Project Gutenberg, public domain","text":"To Sherlock Holmes she is always the woman. I have seldom heard him mention her under any other name. In his eyes she eclipses and predominates the whole of her sex. It was not that he felt any emotion akin to love for Irene Adler. All emotions, and that one particularly, were abhorrent to his cold, precise but admirably balanced mind. He was, I take it, the most perfect reasoning and observing machine that the world has seen, but as a lover he would have placed himself in a false position. He never spoke of the softer passions, save with a gibe and a sneer. They were admirable things for the observer—excellent for drawing the veil from men’s motives and actions."},{"id":"en-coffee","lang":"en","board":"regular","kind":"prose","title":"Wikipedia: Coffee","source":"https://en.wikipedia.org/wiki/Coffee","license":"Wikipedia, CC BY-SA 4.0","text":"Coffee is a beverage brewed from roasted, ground coffee beans. Dark-colored and bitter, coffee has a stimulating effect on humans due to its caffeine content; however decaffeinated coffee is also commercially available. There are also various coffee substitutes. Coffee production begins when the seeds from coffee cherries, the Coffea plant's fruits, are separated to produce unroasted green coffee beans. The \"beans\" are roasted and then ground into fine particles. Coffee is brewed from the ground roasted beans, which are typically steeped in hot water before being filtered out. It is usually served hot, although chilled or iced coffee is common. Coffee can be prepared and presented in a variety of ways, e.g., espresso, French press, caffè latte, or already-brewed canned coffee."},{"id":"en-bicycle","lang":"en","board":"regular","kind":"prose","title":"Wikipedia: Bicycle","source":"https://en.wikipedia.org/wiki/Bicycle","license":"Wikipedia, CC BY-SA 4.0","text":"A bicycle, also called a pedal cycle, bike, push-bike or cycle, is a human-powered or motor-assisted, pedal-driven, single-track vehicle, with two wheels attached to a frame, one behind the other. A bicycle rider is called a cyclist or bicyclist. The bicycle was invented in Europe in the 19th century. By the early 21st century, there were more than 1 billion bicycles. Bicycles are the principal means of transport in many regions. They are also popular for recreation, and have been adapted for use as children's toys. Bicycles are used for commuting, shopping, fitness, military and police applications, courier services, bicycle racing, and artistic cycling."},{"id":"de-kafka","lang":"de","board":"regular","kind":"prose","title":"Kafka, Die Verwandlung","source":"https://www.gutenberg.org/ebooks/22367","license":"Project Gutenberg, public domain","text":"Als Gregor Samsa eines Morgens aus unruhigen Träumen erwachte, fand er sich in seinem Bett zu einem ungeheueren Ungeziefer verwandelt. Er lag auf seinem panzerartig harten Rücken und sah, wenn er den Kopf ein wenig hob, seinen gewölbten, braunen, von bogenförmigen Versteifungen geteilten Bauch, auf dessen Höhe sich die Bettdecke, zum gänzlichen Niedergleiten bereit, kaum noch erhalten konnte. Seine vielen, im Vergleich zu seinem sonstigen Umfang kläglich dünnen Beine flimmerten ihm hilflos vor den Augen. »Was ist mit mir geschehen?« dachte er. Es war kein Traum. Sein Zimmer, ein richtiges, nur etwas zu kleines Menschenzimmer, lag ruhig zwischen den vier wohlbekannten Wänden."},{"id":"de-gg","lang":"de","board":"regular","kind":"prose","title":"Grundgesetz, Art. 1 bis 3","source":"https://www.gesetze-im-internet.de/gg/","license":"Amtliches Werk, § 5 UrhG","text":"Die Würde des Menschen ist unantastbar. Sie zu achten und zu schützen ist Verpflichtung aller staatlichen Gewalt. Das Deutsche Volk bekennt sich darum zu unverletzlichen und unveräußerlichen Menschenrechten als Grundlage jeder menschlichen Gemeinschaft, des Friedens und der Gerechtigkeit in der Welt. Die nachfolgenden Grundrechte binden Gesetzgebung, vollziehende Gewalt und Rechtsprechung als unmittelbar geltendes Recht. Jeder hat das Recht auf die freie Entfaltung seiner Persönlichkeit, soweit er nicht die Rechte anderer verletzt und nicht gegen die verfassungsmäßige Ordnung oder das Sittengesetz verstößt. Jeder hat das Recht auf Leben und körperliche Unversehrtheit. Die Freiheit der Person ist unverletzlich. In diese Rechte darf nur auf Grund eines Gesetzes eingegriffen werden. Alle Menschen sind vor dem Gesetz gleich. Männer und Frauen sind gleichberechtigt. Der Staat fördert die tatsächliche Durchsetzung der Gleichberechtigung von Frauen und Männern und wirkt auf die Beseitigung bestehender Nachteile hin. Niemand darf wegen seines Geschlechtes, seiner Abstammung, seiner Rasse, seiner Sprache, seiner Heimat und Herkunft, seines Glaubens, seiner religiösen oder politischen Anschauungen benachteiligt oder bevorzugt werden. Niemand darf wegen seiner Behinderung benachteiligt werden."},{"id":"de-kaffee","lang":"de","board":"regular","kind":"prose","title":"Wikipedia: Kaffee","source":"https://de.wikipedia.org/wiki/Kaffee","license":"Wikipedia, CC BY-SA 4.0","text":"Kaffee ist ein je nach Röstgrad braunes bis schwarzes, psychotropes, coffeinhaltiges Getränk, das aus gerösteten und gemahlenen Kaffeebohnen, den Samen der Kaffeepflanze, und heißem bzw. kaltem Wasser hergestellt wird. Röst- und Mahlgrad variieren je nach Zubereitungsart. Kaffee ist ein Genussmittel. Die Kaffeebohnen werden aus Steinfrüchten verschiedener Pflanzenarten aus der Familie der Rubiaceae gewonnen. Die beiden wichtigsten Arten der Kaffeepflanze sind Coffea arabica (Arabica-Kaffee) und Coffea canephora (Robusta-Kaffee) mit vielen Sorten und Varietäten. Je nach Sorte und Anbauort gibt es unterschiedliche Qualitätsstufen. Kaffee wird in über 50 Ländern weltweit angebaut."},{"id":"de-schreibmaschine","lang":"de","board":"regular","kind":"prose","title":"Wikipedia: Schreibmaschine","source":"https://de.wikipedia.org/wiki/Schreibmaschine","license":"Wikipedia, CC BY-SA 4.0","text":"Eine Schreibmaschine ist ein von Hand oder elektromechanisch angetriebenes Gerät, das dazu dient, Text allgemein mit Drucktypen zu schreiben und hauptsächlich auf Papier darzustellen. Zur Auswahl und zum Abdruck beziehungsweise zur Wiedergabe der Zeichen wird vorrangig eine Tastatur benutzt. Manche frühen Modelle hatten jedoch nicht das übliche Tastenfeld, sondern einen Zeiger, mit dem das Zeichen vor dem Anschlag nur einer Taste auf einer Skala ausgewählt wurde. In ihrer Spätform als „Schreibautomat“ ist die Schreibmaschine ein Vorläufer des Computers, dessen Tastaturbelegung weitgehend der der Schreibmaschine entspricht und in dem viele vom Maschinenschreiben bekannte Funktionen für die moderne Textverarbeitung übernommen sind."},{"id":"en-git","lang":"en","board":"split","kind":"prose","title":"Wikipedia: Git","source":"https://en.wikipedia.org/wiki/Git","license":"Wikipedia, CC BY-SA 4.0","text":"Git is a distributed version control software system that is capable of managing versions of source code or data. It is often used to control source code by programmers who are developing software collaboratively. It was originally created by Linus Torvalds for version control in the development of the Linux kernel. Design goals of Git include speed, data integrity, and support for distributed, non-linear workflows—thousands of parallel branches running on different computers. As with most other distributed version control systems, and unlike most client–server systems, Git maintains a local copy of the entire repository, also known as the \"repo\", with history and version-tracking abilities, independent of network access or a central server."},{"id":"en-qmk","lang":"en","board":"split","kind":"prose","title":"QMK docs: Chordal Hold","source":"https://docs.qmk.fm/tap_hold#chordal-hold","license":"QMK docs, GPL-2.0","text":"Chordal Hold is intended to be used together with either Permissive Hold or Hold\nOn Other Key Press. Chordal Hold is enabled by adding to your `config.h`:\n\n#define CHORDAL_HOLD\n\nChordal Hold implements, by default, an \"opposite hands\" rule. Suppose a\ntap-hold key is pressed and then, before the tapping term, another key is\npressed. With Chordal Hold, the tap-hold key is settled as tapped if the two\nkeys are on the same hand.\n\nOtherwise, if the keys are on opposite hands, Chordal Hold introduces no new\nbehavior. Hold On Other Key Press or Permissive Hold may be used together with\nChordal Hold to configure the behavior in the opposite hands case. With Hold On\nOther Key Press, an opposite hands chord is settled immediately as held. Or with\nPermissive Hold, an opposite hands chord is settled as held provided the other\nkey is pressed and released (nested press) before releasing the tap-hold key."},{"id":"de-vcs","lang":"de","board":"split","kind":"prose","title":"Wikipedia: Versionsverwaltung","source":"https://de.wikipedia.org/wiki/Versionsverwaltung","license":"Wikipedia, CC BY-SA 4.0","text":"Eine Versionsverwaltung ist ein System, das zur Erfassung von Änderungen an Dokumenten oder Dateien verwendet wird. Alle Versionen werden in einem Archiv mit Zeitstempel und Benutzerkennung gesichert und können später wiederhergestellt werden. Versionsverwaltungssysteme werden typischerweise in der Softwareentwicklung eingesetzt, um Quelltexte zu verwalten. Versionsverwaltung kommt auch bei Büroanwendungen oder Content-Management-Systemen zum Einsatz. Ein Beispiel ist die Protokollierung in vielen Wikis, etwa in Wikipedia: Hier erzeugt die Software nach jeder Änderung eines Artikels eine neue Version. Alle Versionen bilden eine Kette, in der die jeweils letzte Version gültig ist; es sind meist keine Varianten vorgesehen."},{"id":"de-tastatur","lang":"de","board":"split","kind":"prose","title":"Wikipedia: Tastaturbelegung","source":"https://de.wikipedia.org/wiki/Tastaturbelegung","license":"Wikipedia, CC BY-SA 4.0","text":"Die Tastaturbelegung (auch Tastaturlayout) beschreibt sowohl die Kodierung der einzelnen Tasten als auch deren Lage und Anzahl auf der Tastatur einer Schreibmaschine, eines Textverarbeitungssystems oder Computerterminals. Je nach Anwendung und Einsatzzweck gibt es verschiedene Varianten, spezielle Tasten für bestimmte Funktionen, wie auch besondere Tastaturen an Kassensystemen. Grundsätzlich muss zwischen der physischen Belegung – d. h. der mechanischen Anordnung der bedruckten Tasten im Tastenfeld (englisch keyboard layout) – und einer variablen, über Software anpassbaren Tastaturbelegung (auch Tastenbelegung oder Tastatur-Zeichenbelegung, englisch keyboard mapping) – also der Zuordnung von Zeichen und Funktionen zu bestimmten Tasten – unterschieden werden."},{"id":"wn-en-14745","lang":"en","board":"regular","kind":"prose","title":"Wikinews: Republicans criticize Sen. Clinton for comparing Bush to Mad magazine character","source":"https://en.wikinews.org/wiki/Republicans_criticize_Sen._Clinton_for_comparing_Bush_to_Mad_magazine_character","license":"Wikinews, CC BY 2.5","text":"According to an AP report, United States Senator Hillary Rodham Clinton (D-NY) stated during the inaugural of the Aspen Ideas Festival, \"I sometimes feel that Alfred E. Neuman is in charge in Washington.\" The event was organized by the Aspen Institute, a think tank unaffiliated with any particular political party. She claimed that Bush's attitudes towards many major issues are in line with the Mad magazine character's philosophical catch line: \"What, me worry?\" Republican groups denounced the comment, saying that Sen. Clinton was merely making a partisan attack for political gain at a time when the nation should be focusing on national security issues."},{"id":"wn-en-195772","lang":"en","board":"regular","kind":"prose","title":"Wikinews: Australian election debate debacle","source":"https://en.wikinews.org/wiki/Australian_election_debate_debacle","license":"Wikinews, CC BY 2.5","text":"Tension is rising over the arrangements of how many debates the Prime Minister of Australia, Julia Gillard of the Australian Labor Party, and the Opposition Leader, Tony Abbott of the Liberal Party, should have prior to the upcoming federal election. Gillard told the National Press Club yesterday that she planned to conduct only one debate with her opposition, saying that \"I've debated (Opposition Leader) Tony Abbott a lot, as people in this room know\". However, former Prime Minister Kevin Rudd and the Labor Party had committed in 2007 to having three debates prior to an election. The federal director of the Liberal Party then wrote to the national secretary of the Labor Party to confirm the arrangements."},{"id":"wn-en-112707","lang":"en","board":"regular","kind":"prose","title":"Wikinews: Felipe Massa wins 2008 Belgian Grand Prix, Hamilton first to cross the finish line","source":"https://en.wikinews.org/wiki/Felipe_Massa_wins_2008_Belgian_Grand_Prix,_Hamilton_first_to_cross_the_finish_line","license":"Wikinews, CC BY 2.5","text":"Ferrari driver Felipe Massa won the FIA Formula One 2008 ING Belgian Grand Prix at Spa-Francorchamps Circuit, Spa, Belgium. McLaren Mercedes driver Lewis Hamilton lead the race from pole for a few laps before he spun backwards and allowed Kimi Räikkönen's Ferrari to pass him. Kimi maintain the lead throughout the race until the rain fell onto the track on the final laps. The series of errors was finalized by Räikkönen, who spun off the track. This led Hamilton to a chequered flag, but then, after the race, he was penalized by 25 seconds for the incident with Räikkönen. Hamilton moved to third in the final standings. McLaren filed a formal complaint with the Fédération Internationale de l'Automobile (FIA) Court of Appeal on Tuesday. \"We hereby confirm we have lodged notice of appeal,\" McLaren's CEO Martin Whitmarsh, told the BBC."},{"id":"wn-en-83152","lang":"en","board":"regular","kind":"prose","title":"Wikinews: New Zealand repeals sedition law","source":"https://en.wikinews.org/wiki/New_Zealand_repeals_sedition_law","license":"Wikinews, CC BY 2.5","text":"At a time when many countries are tightening anti-terrorism legislation and discussing on whether to \"crack-down\" on freedom of speech, New Zealand has repealed its sedition law. The Crimes (Repeal of Seditious Offences) Amendment Bill was passed by the New Zealand Parliament by an overwhelming majority of 114 to 7. Sedition is the crime of inciting insurrection against the state. New Zealand's sedition law criminalised speech intended to \"bring into hatred or contempt\" or \"excite disaffection\" against the monarch or the government or to incite or encourage \"violence, lawlessness, or disorder\". The law had been widely criticised following the conviction of Timothy Selwyn in 2006 - the first sedition prosecution in 75 years - and repeal had been recommended by the New Zealand Law Commission."},{"id":"wn-en-121157","lang":"en","board":"regular","kind":"prose","title":"Wikinews: Endangered Luzon Buttonquail photographed alive by Philippines documentary","source":"https://en.wikinews.org/wiki/Endangered_Luzon_Buttonquail_photographed_alive_by_Philippines_documentary","license":"Wikinews, CC BY 2.5","text":"According to ornithologists, a rare Philippines buttonquail feared to have gone extinct was recently documented alive by a cameraman inadvertently filming a local market, right before it was sold and headed for the cooking pot. Scientists had suspected the species—listed as \"data deficient\" on the 2008 International Union for Conservation of Nature's Red List Category—was extinct. Last month, native bird trappers snared and successfully caught the Luzon Buttonquail (Turnix worcesteri or Worcester's buttonquail) in Dalton Pass, a cold and wind-swept bird passageway in the Caraballo Mountains, in Nueva Vizcaya, located between Cordillera Central and Sierra Madre mountain ranges, in Northern Luzon."},{"id":"wn-en-68966","lang":"en","board":"regular","kind":"prose","title":"Wikinews: Immediate life insurance website launched, first in world","source":"https://en.wikinews.org/wiki/Immediate_life_insurance_website_launched,_first_in_world","license":"Wikinews, CC BY 2.5","text":"The first website in the world allowing consumers to buy life insurance online instantly has been launched today, targeting specifically New Zealanders. The website, run by life insurance company Pinnacle Life, allows New Zealanders in many countries in the world to buy life insurance online without the need for a medical examination. Once the application has been approved, which is done immediately, the consumer can receive a $500,000 life insurance policy via an automatic e-mail. However, if certain conditions have been highlighted, then person to person contact is required to finalise the process. Ed Saul, senior partner and architect of the new website, says, \"We’re giving consumers a quicker and easier way to buy life insurance."},{"id":"wn-en-33573","lang":"en","board":"regular","kind":"prose","title":"Wikinews: Last three Bali Nine smugglers jailed for life","source":"https://en.wikinews.org/wiki/Last_three_Bali_Nine_smugglers_jailed_for_life","license":"Wikinews, CC BY 2.5","text":"The remaining three members of the Bali Nine have been sentenced to life in prison by a Denpasar court. Matthew Norman, 19, Si Yi Chen, 20, and Tan Duc Thanh Nguyen, aged 27 were found guilty of exporting narcotics. The court found that the heroin they had been caught with was the same as that found strapped to the bodies of the four others arrested at Denpasar airport. The Australian Federal Police have been criticised for allowing the Bali Nine to travel to Indonesia, where it was known they could face the death penalty. All nine have now been found guilty and sentenced, with seven receiving life in prison, and the two ringleaders being sentenced to death yesterday."},{"id":"wn-en-103526","lang":"en","board":"regular","kind":"prose","title":"Wikinews: US bomber aircraft catches fire after landing at airbase in Qatar","source":"https://en.wikinews.org/wiki/US_bomber_aircraft_catches_fire_after_landing_at_airbase_in_Qatar","license":"Wikinews, CC BY 2.5","text":"A United States Air Force B-1 Lancer bomber aircraft caught fire after landing at an air base west of Doha, Qatar. The incident happened at Al Udeid Air Base at 1820 UTC on Friday. According to the Air Force, the fire has been contained and the flight crew safely evacuated from the aircraft. The B-1 Lancer can carry a variety of satellite and laser-guided bombs and is able to remain over targets for long periods of time to assist in close-air support for troops on the ground. It has been widely deployed in Iraq and Afghanistan."},{"id":"wn-en-87785","lang":"en","board":"regular","kind":"prose","title":"Wikinews: Natural death confirmed for man who died on Disney World roller coaster","source":"https://en.wikinews.org/wiki/Natural_death_confirmed_for_man_who_died_on_Disney_World_roller_coaster","license":"Wikinews, CC BY 2.5","text":"The man who died while riding the Expedition Everest roller coaster at Walt Disney World's Animal Kingdom indeed had prior medical conditions, Orlando, Florida officials say. The Orange County medical examiner determined in a Tuesday autopsy that 44-year-old Navarre, Florida man Jeffery Reed had an existing heart condition. The Walt Disney World website for the ride says: Similar signs exist at the entrance to the ride. The man was given CPR after being pulled off the ride unconscious, and was taken in an ambulance to Celebration Hospital, where he was pronounced dead. Reed was believed to have been conscious at least 50 seconds before the ride ended, when a camera took a picture of him. Cameras are sometimes placed on roller coasters so that riders can buy a photo of themselves as they go down a hill."},{"id":"wn-de-69901","lang":"de","board":"regular","kind":"prose","title":"Wikinews: Athen: Bankräuber erleichtert Alpha Bank um eine Million Euro","source":"https://de.wikinews.org/wiki/Athen:_Bankr%C3%A4uber_erleichtert_Alpha_Bank_um_eine_Million_Euro","license":"Wikinews, CC BY 2.5","text":"Am Sonntag, dem 2. Oktober 2011, wurde die Filiale der Alpha Bank am Flughafen in Athen überfallen. Der Täter erbeutete eine Million Euro. Er entkam unerkannt mit einem Taxi. Der Bankräuber gab sich als Mitarbeiter des Sicherheitsdienstes aus und gab gegenüber den Bankangestellten vor, ein Sicherheitsproblem beheben zu müssen. Unter diesem Vorwand gelang es ihm, in die Bank zu kommen. Dort bedrohte er die Angestellten mit einer Pistole und verschaffte sich Zugang zum Safe. Eine Million Euro Bargeld fiel ihm in die Hände; er verpackte es in drei Säcke. Mit der Beute gelang ihm die Flucht. Die Polizei hofft, dem Täter durch die Auswertung der Videoaufnahmen auf die Spur zu kommen. Die Alpha Bank ist die zweitgrößte griechische Bank."},{"id":"wn-de-68342","lang":"de","board":"regular","kind":"prose","title":"Wikinews: UP Aerospace absolviert erfolgreich fünften Flug","source":"https://de.wikinews.org/wiki/UP_Aerospace_absolviert_erfolgreich_f%C3%BCnften_Flug","license":"Wikinews, CC BY 2.5","text":"Das US-amerikanische Unternehmen UP Aerospace hat am 20. Mai 2011 erfolgreich seinen fünften Flug absolviert. Die Mission SL-5 startete vom Gelände des Weltraumbahnhofs Spaceport America in Upham, New Mexico, mit einer Trägerrakete des Typs SpaceLoft XL. Die Nutzlast bestand aus Experimenten von Studenten aus New Mexico, Arizona und Texas. Finanziert wurde der Flug vom New Mexico Space Grant Consortium (NMSGC). Das Konsortium fördert wissenschaftliche und technologische Programme, die auch aus dem Bereich des Ingenieurswesens und der Mathematik stammen. Die Rakete erreichte eine Höhe von 73,5 Meilen (etwas mehr als 118 Kilometer). Nachdem die Nutzlast die maximale Höhe erreicht hatte, kam ein Fallschirm zum Einsatz, so dass die Experimente wieder auf den Erdboden zurückfielen."},{"id":"wn-de-14002","lang":"de","board":"regular","kind":"prose","title":"Wikinews: Rumänien: Verdacht auf Vogelgrippe bestätigt","source":"https://de.wikinews.org/wiki/Rum%C3%A4nien:_Verdacht_auf_Vogelgrippe_best%C3%A4tigt","license":"Wikinews, CC BY 2.5","text":"Die im Donaudelta verendeten Enten waren mit dem Virusstamm H5N1 infiziert, der als der gefährlichste Erreger der Vogelgrippe gilt. Das erklärte gestern ein Sprecher des britischen Umweltministeriums. Damit bestätigt sich die Befürchtung, dass sich das Vogelgrippevirus durch Zugvögel von Asien langsam nach Europa ausbreitet. Zuvor war schon bekannt geworden, dass in der Türkei Fälle der gefährlichen Geflügelpest aufgetreten waren. Mit dem neuen Fall in Rumänien ist nun davon auszugehen, dass die Vorfälle nicht regional begrenzt bleiben, sondern sich ganz Europa dieser Virusbedrohung ausgesetzt sieht. Das Donaudelta ist inzwischen abgeriegelt worden. Tausende Vögel werden dort getötet, um eine weitere Ausbreitung des Virus zu unterbinden. Erste Verdachtsfälle sind auch beim Menschen aufgetreten."},{"id":"wn-de-50817","lang":"de","board":"regular","kind":"prose","title":"Wikinews: Fußball-EM 2008: Gastgeber Österreich verliert gegen Kroatien","source":"https://de.wikinews.org/wiki/Fu%C3%9Fball-EM_2008:_Gastgeber_%C3%96sterreich_verliert_gegen_Kroatien","license":"Wikinews, CC BY 2.5","text":"Am Sonntag, den 8. Juni, verlor Gastgeber Österreich das EM-Spiel gegen Kroatien mit 0:1. Insgesamt waren 51.428 Zuschauer im Wiener Ernst-Happel-Stadion anwesend. In der vierten Minute fiel das erste Tor, nachdem Aufhauser den Kroaten Olić im Strafraum von den Beinen geholt hatte. Den Elfmeter verwandelte Modrić zum 1:0 für Kroatien. Die Kroaten verpassten es, die Führung auszubauen. Danach kamen die Österreicher immer besser ins Spiel. Im Spielaufbau waren die Kroatien klar überlegen und hatten in der 14. Minute durch Olić den ersten und in der 35. Minute Petrić den zweiten Treffer auf dem Fuß. Kurz vor der Pause mussten die Kroaten zittern, als erst Šimunić gegen den Bremer Harnik in der 40. Minute klärte und dann Standfest in der 42. Minute vorbeiköpfte. In der zweiten Halbzeit dominierten die Gastgeber, die Kroaten agierten passiv und fehlerhaft."},{"id":"wn-de-66614","lang":"de","board":"regular","kind":"prose","title":"Wikinews: SPD-regierte Bundesländer und Grüne bringen Laufzeitverlängerung für Atomkraftwerke vor das Bundesverfassungsgericht","source":"https://de.wikinews.org/wiki/SPD-regierte_Bundesl%C3%A4nder_und_Gr%C3%BCne_bringen_Laufzeitverl%C3%A4ngerung_f%C3%BCr_Atomkraftwerke_vor_das_Bundesverfassungsgericht","license":"Wikinews, CC BY 2.5","text":"Die SPD-regierten Bundesländer Nordrhein-Westfalen, Rheinland-Pfalz, Berlin, Brandenburg und Bremen sowie Bundestagsabgeordnete von SPD und Bündnis 90/Die Grünen reichten heute beim deutschen Bundesverfassungsgericht (BVerfG) in Karlsruhe Klage gegen das begleitende Sicherheitsgesetz der von der Koalition beschlossenen Laufzeitverlängerung für Kernkraftwerke ein. Nach Auffassung der rot-grünen Politiker verstößt das Gesetz gegen das im Grundgesetz verankerte Recht auf Leben und körperliche Unversehrtheit. Außerdem bemängeln die Kläger, dass die Bundesregierung bei der Entscheidung über das Gesetz den Bundesrat, die Länderkammer, ausgeschlossen hat."},{"id":"wn-de-26572","lang":"de","board":"regular","kind":"prose","title":"Wikinews: Europäische Union und Afrikanische Union im Dialog","source":"https://de.wikinews.org/wiki/Europ%C3%A4ische_Union_und_Afrikanische_Union_im_Dialog","license":"Wikinews, CC BY 2.5","text":"Auf einem Treffen von EU-Außenministern und Vertretern der Afrikanischen Union kam es am Montag den 8. Mai in der österreichischen Hauptstadt Wien zu Absprachen über eine gemeinsame Strategie der Europäischen Union (EU) und der Afrikanischen Union (AU) bezüglich einer gemeinsamen Afrikapolitik. Die österreichische Außenministerin und amtierende EU-Ratsvorsitzende Ursula Plassnik (ÖVP) führte die Gespräche auf europäischer Seite. Der EU-Kommissar für Entwicklungszusammenarbeit, Louis Michel, erläuterte auf einer Pressekonferenz einen Tag später, welche Ergebnisse in den Gesprächen erzielt wurden. Es solle eine Liste mit Maßnahmen erstellt werden, die zur Verbesserung der Situation in Afrika führen könne. Dabei bleibe die afrikanische Seite bei ihrem Vorgehen selbstständig, die EU wolle lediglich dazu eine „Konfliktlösungskapazität zur Verfügung“ stellen."},{"id":"wn-de-37635","lang":"de","board":"regular","kind":"prose","title":"Wikinews: Senegal: Drei Präsidentschaftskandidaten vorübergehend festgenommen","source":"https://de.wikinews.org/wiki/Senegal:_Drei_Pr%C3%A4sidentschaftskandidaten_vor%C3%BCbergehend_festgenommen","license":"Wikinews, CC BY 2.5","text":"Am Samstag nahm die Polizei rund ein Dutzend Oppositionsanhänger, unter ihnen drei Präsidentschaftskandidaten, vorübergehend fest. Mehrere hundert Menschen waren einem Aufruf von rund 20 Oppositionsparteien und Nichtregierungsorganisationen zu einer Demonstration gegen den senegalesischen Präsidenten Abdoulaye Wade in Dakar gefolgt, obwohl die Behörden den Protestmarsch einen Tag zuvor verboten hatten. Bei den drei vorübergehend festgenommenen Kandidaten für die Präsidentschaftswahl am 25. Februar handelt es sich um Ousmane Tanor Dieng von der Sozialistischen Partei, Moustapha Niasse von der „Allianz der Fortschrittskräfte“ (AFP), der 1993 und von 2000 bis 2001 Premierminister des Senegal sowie UN-Sondergesandter war, und um Abdoulaye Bathily vom Bündnis LD/MPT. Insgesamt befanden sich mindestens sechs führende Oppositionspolitiker zeitweise in Polizeigewahrsam."},{"id":"wn-de-4824","lang":"de","board":"regular","kind":"prose","title":"Wikinews: Erste Hartz-IV-Bilanz","source":"https://de.wikinews.org/wiki/Erste_Hartz-IV-Bilanz","license":"Wikinews, CC BY 2.5","text":"Die hessische Sozialministerin Silke Lautenschläger (CDU) hat gemeinsam mit Vertretern der Kommunen eine insgesamt positive erste Zwischenbilanz seit der Reform der Arbeitsverwaltung unter dem Stichwort „Hartz IV“ zum Jahresanfang gezogen. Es seien viele Vermittlungen von Arbeitslosengeld II-Empfängern in den ersten Arbeitsmarkt gelungen. So wurde von allen bisher ca. 1.200 Vermittelten im Main-Kinzig-Kreis ungefähr jeder fünfte in den ersten Arbeitsmarkt vermittelt. In Hessen leben von den zirka 260.000 Betreuten zirka 110.000 in Kreisen beziehungsweise kreisfreien Städten, die das Optionsmodell wahrnehmen."},{"id":"wn-de-60724","lang":"de","board":"regular","kind":"prose","title":"Wikinews: Haiti: Wiederaufbau dauert Jahrzehnte","source":"https://de.wikinews.org/wiki/Haiti:_Wiederaufbau_dauert_Jahrzehnte","license":"Wikinews, CC BY 2.5","text":"Bei einer internationalen Konferenz zur Koordination der Hilfe für Haiti im kanadischen Montreal sagte der haitianische Premierminister Jean-Max Bellerive, sein Land brauche mindestens fünf bis zehn Jahre internationale Unterstützung beim Wiederaufbau des Landes. Langfristige Hilfezusagen seien in der gegenwärtigen Situation wichtiger als ein Schuldenerlass; eine entsprechende Forderung hatte unter anderem die Hilfsorganisation Oxfam gestellt. Im März soll eine Geberkonferenz in New York stattfinden. Bei der Konferenz in Montreal ging es um die Feststellung des akuten Bedarfs und die Planung der weiteren Hilfe für den von einem Erdbeben zerstörten Inselstaat in der Karibik. Vertreter des UN-Welternährungsprogramms sprachen angesichts der Not der Menschen in Haiti von der größten Herausforderung seit der Gründung dieses UN-Nebenorgans im Jahr 1961."},{"id":"wn-de-14843","lang":"de","board":"regular","kind":"prose","title":"Wikinews: Alpha fordert nun schon 15 Todesopfer","source":"https://de.wikinews.org/wiki/Alpha_fordert_nun_schon_15_Todesopfer","license":"Wikinews, CC BY 2.5","text":"Der Tropensturm Alpha forderte nun schon 15 Todesopfer. Davon sind zwei in der Dominikanischen Republik und dreizehn in Haiti gemeldet worden. Die Zahl der Vermissten steigt derzeit immer weiter. Die UN-Blauhelmgruppe „MINUSTAH“, die auf der Insel Hispaniola stationiert ist, und das Rote Kreuz von Haiti kündigten Hilfsmaßnahmen für die Katastrophengebiete an. 20.000 Menschen wurden in Sicherheit gebracht."}],"keyduel":{"en":[{"w":"the","weight":1},{"w":"and","weight":1},{"w":"in","weight":1},{"w":"to","weight":1},{"w":"of","weight":1},{"w":"is","weight":1},{"w":"with","weight":1},{"w":"that","weight":1},{"w":"have","weight":1},{"w":"you","weight":1},{"w":"people","weight":0.6},{"w":"time","weight":0.6},{"w":"come","weight":0.6},{"w":"world","weight":0.6},{"w":"because","weight":0.6},{"w":"working","weight":0.6},{"w":"when","weight":0.6},{"w":"some","weight":0.6},{"w":"said","weight":0.6},{"w":"should","weight":1},{"w":"making","weight":0.6},{"w":"better","weight":0.6},{"w":"right","weight":0.6},{"w":"can","weight":0.6},{"w":"getting","weight":0.6},{"w":"out","weight":0.6},{"w":"one","weight":0.6},{"w":"which","weight":0.6},{"w":"results","weight":0.3},{"w":"only","weight":0.6},{"w":"up","weight":0.6},{"w":"so","weight":0.6},{"w":"done","weight":0.6},{"w":"would","weight":0.6},{"w":"will","weight":0.6},{"w":"others","weight":0.3},{"w":"man","weight":0.6},{"w":"call","weight":0.3},{"w":"about","weight":0.6},{"w":"place","weight":0.6},{"w":"but","weight":1},{"w":"what","weight":0.6},{"w":"thinking","weight":0.6},{"w":"are","weight":1},{"w":"state","weight":0.3},{"w":"wanted","weight":0.6},{"w":"there","weight":1},{"w":"very","weight":0.6},{"w":"going","weight":0.6},{"w":"at","weight":1},{"w":"more","weight":0.6},{"w":"having","weight":0.6},{"w":"from","weight":1},{"w":"first","weight":0.6},{"w":"really","weight":0.6},{"w":"be","weight":1},{"w":"concern","weight":0.6},{"w":"know","weight":0.6},{"w":"was","weight":1},{"w":"still","weight":0.6},{"w":"without","weight":0.6},{"w":"they","weight":1},{"w":"great","weight":0.6},{"w":"taking","weight":0.6},{"w":"it","weight":1},{"w":"other","weight":0.6},{"w":"problem","weight":0.3},{"w":"or","weight":1},{"w":"also","weight":0.6},{"w":"work","weight":0.6},{"w":"not","weight":1},{"w":"how","weight":0.6},{"w":"asked","weight":0.3},{"w":"for","weight":1},{"w":"well","weight":0.6},{"w":"keep","weight":0.3},{"w":"by","weight":1},{"w":"their","weight":0.6},{"w":"being","weight":0.6},{"w":"an","weight":1},{"w":"thing","weight":0.6},{"w":"through","weight":0.6},{"w":"this","weight":1},{"w":"little","weight":0.6},{"w":"made","weight":0.6},{"w":"on","weight":1},{"w":"who","weight":0.6},{"w":"early","weight":0.3},{"w":"if","weight":1},{"w":"day","weight":0.6},{"w":"using","weight":0.6},{"w":"as","weight":1},{"w":"into","weight":0.6},{"w":"needed","weight":0.3},{"w":"different","weight":0.1},{"w":"important","weight":0.1},{"w":"information","weight":0.1},{"w":"government","weight":0.1},{"w":"question","weight":0.1},{"w":"example","weight":0.1}],"de":[{"w":"der","weight":1},{"w":"und","weight":1},{"w":"in","weight":1},{"w":"ich","weight":1},{"w":"nicht","weight":1},{"w":"die","weight":1},{"w":"zu","weight":1},{"w":"ist","weight":1},{"w":"mit","weight":1},{"w":"er","weight":1},{"w":"auf","weight":1},{"w":"haben","weight":1},{"w":"wir","weight":1},{"w":"sie","weight":1},{"w":"Leben","weight":0.6},{"w":"Arbeit","weight":0.6},{"w":"wenn","weight":1},{"w":"machen","weight":0.6},{"w":"Zeit","weight":0.6},{"w":"aber","weight":1},{"w":"Frage","weight":0.6},{"w":"Straße","weight":0.6},{"w":"heute","weight":0.6},{"w":"Welt","weight":0.6},{"w":"kommen","weight":0.3},{"w":"Ende","weight":0.6},{"w":"Beispiel","weight":0.6},{"w":"seit","weight":0.6},{"w":"dem","weight":1},{"w":"Wort","weight":0.6},{"w":"Seite","weight":0.6},{"w":"unter","weight":0.6},{"w":"nach","weight":1},{"w":"sehr","weight":0.6},{"w":"Kind","weight":0.6},{"w":"Haus","weight":0.6},{"w":"oder","weight":1},{"w":"Stadt","weight":0.6},{"w":"damit","weight":0.6},{"w":"zwischen","weight":1},{"w":"helfen","weight":0.3},{"w":"aus","weight":1},{"w":"Stelle","weight":0.6},{"w":"finden","weight":0.6},{"w":"sich","weight":1},{"w":"Jahr","weight":0.6},{"w":"bringen","weight":0.6},{"w":"über","weight":1},{"w":"jetzt","weight":0.6},{"w":"rechnen","weight":0.3},{"w":"für","weight":1},{"w":"mehr","weight":0.6},{"w":"arbeiten","weight":0.6},{"w":"am","weight":1},{"w":"obwohl","weight":0.6},{"w":"kaufen","weight":0.3},{"w":"den","weight":1},{"w":"morgen","weight":0.6},{"w":"schreiben","weight":0.6},{"w":"hat","weight":1},{"w":"Frau","weight":0.6},{"w":"schlafen","weight":0.3},{"w":"wird","weight":1},{"w":"Grund","weight":0.6},{"w":"brauchen","weight":0.3},{"w":"des","weight":1},{"w":"Leute","weight":0.6},{"w":"sehen","weight":0.3},{"w":"im","weight":1},{"w":"Land","weight":0.6},{"w":"reisen","weight":0.3},{"w":"als","weight":1},{"w":"Hand","weight":0.6},{"w":"denken","weight":0.3},{"w":"an","weight":1},{"w":"während","weight":1},{"w":"bleiben","weight":0.3},{"w":"es","weight":1},{"w":"immer","weight":0.6},{"w":"sagen","weight":0.3},{"w":"ohne","weight":1},{"w":"Teil","weight":0.6},{"w":"laufen","weight":0.3},{"w":"vor","weight":1},{"w":"dann","weight":0.6},{"w":"zeigen","weight":0.3},{"w":"das","weight":1},{"w":"hier","weight":0.6},{"w":"fragen","weight":0.3},{"w":"bei","weight":1},{"w":"wieder","weight":1},{"w":"lassen","weight":0.3},{"w":"durch","weight":1},{"w":"Mann","weight":0.6},{"w":"wissen","weight":0.3},{"w":"verschieden","weight":0.1},{"w":"Möglichkeit","weight":0.1},{"w":"Information","weight":0.1},{"w":"Regierung","weight":0.1},{"w":"Unterschied","weight":0.1}]}};</script>
+<script type="module">// tryout/core.ts
+var US = [
+  ["Backquote", "`", "~"],
+  ["Digit1", "1", "!"],
+  ["Digit2", "2", "@"],
+  ["Digit3", "3", "#"],
+  ["Digit4", "4", "$"],
+  ["Digit5", "5", "%"],
+  ["Digit6", "6", "^"],
+  ["Digit7", "7", "&"],
+  ["Digit8", "8", "*"],
+  ["Digit9", "9", "("],
+  ["Digit0", "0", ")"],
+  ["Minus", "-", "_"],
+  ["Equal", "=", "+"],
+  ...[..."qwertyuiopasdfghjklzxcvbnm"].map((c) => [`Key${c.toUpperCase()}`, c, c.toUpperCase()]),
+  ["BracketLeft", "[", "{"],
+  ["BracketRight", "]", "}"],
+  ["Backslash", "\\", "|"],
+  ["Semicolon", ";", ":"],
+  ["Quote", "'", '"'],
+  ["Comma", ",", "<"],
+  ["Period", ".", ">"],
+  ["Slash", "/", "?"]
+];
+var LABEL = new Map(US.map(([code, a, b]) => [code, [a, b]]));
+LABEL.set("IntlBackslash", ["<", ">"]);
+for (const [code, l] of [["ShiftRight", "⇧"], ["ShiftLeft", "⇧"], ["Backspace", "⌫"], ["Delete", "⌦"], ["Tab", "⇥"], ["Enter", "⏎"], ["MetaLeft", "⌘"], ["MetaRight", "⌘"], ["AltLeft", "⌥"], ["AltRight", "⌥"], ["F13", "F13"], ["Space", "␣"]]) LABEL.set(code, [l, l]);
+var THUMB_KEYS = [["Space", "Space (space moves to Enter)"], ["Tab", "Tab"], ["MetaLeft", "left ⌘"], ["F13", "F13 (left ⌘ remapped)"], ["AltLeft", "left ⌥"], ["Enter", "Enter"], ["AltRight", "right ⌥"]];
+var defaultThumb = (board, side2 = "right") => side2 === "left" ? board === "regular" ? "MetaLeft" : "Space" : board === "regular" ? "AltRight" : "Enter";
+var US_CHAR = /* @__PURE__ */ new Map();
+for (const [code, a, b] of US) {
+  US_CHAR.set(a, { code, shift: false });
+  US_CHAR.set(b, { code, shift: true });
+}
+var K = (s) => [...s].map((c) => `Key${c.toUpperCase()}`);
+var GRID = {
+  split: [
+    ["Delete", ...K("qwertyuiop"), "Backslash"],
+    ["Backspace", ...K("asdfghjkl"), "Semicolon", "Quote"],
+    ["ShiftLeft", ...K("zxcvbnm"), "Comma", "Period", "Slash", "ShiftRight"]
+  ],
+  regular: [
+    ["Tab", ...K("qwertyuiop"), "BracketLeft"],
+    [null, ...K("asdfghjkl"), "Semicolon", "Quote"],
+    ["ShiftLeft", "IntlBackslash", ...K("zxcvnm"), "Comma", "Period", "Slash", "KeyB"]
+  ]
+};
+var codesFor = (code) => code === "IntlBackslash" ? ["IntlBackslash", "Backquote"] : [code];
+var gridFor = (board) => GRID[board === "regular" ? "regular" : "split"];
+var keyAt = (board, r, c) => gridFor(board)[r]?.[c] ?? null;
+var keyLabel = (code, shift = false) => code ? LABEL.get(code)?.[shift ? 1 : 0] ?? "" : "";
+function parseRow(row) {
+  const parts = row.trim().includes("  ") ? row.trim().split(/\s{2,}/).map((p) => p.replace(/\s/g, "")) : row.trim().split(" ");
+  const [l = "", rr = ""] = parts;
+  const cells = Array(12).fill("·");
+  const left = [...l], right = [...rr];
+  left.forEach((ch, i) => {
+    cells[left.length >= 6 ? i : i + 1] = ch;
+  });
+  right.forEach((ch, i) => {
+    if (i < 6) cells[6 + i] = ch;
+  });
+  return cells;
+}
+var gridOf = (layout) => layout.rows.map(parseRow);
+var FALLBACK = { "ä": "a", "ö": "o", "ü": "u", "ß": "s" };
+var SHIFTED_PUNCT = { ";": ",", ":": "." };
+function makePlan(layout, board, shared, thumbCode = defaultThumb(board, layout.thumbSide)) {
+  if (board === "firmware") return firmwarePlan(layout, shared, thumbCode);
+  const sym = layout.sym ?? shared;
+  const shiftCell = (code) => gridFor(board).flatMap((row, r) => row.map((k, c) => k === code ? gridOf(layout)[r][c] : "·")).some((ch) => ch !== "·" && ch !== void 0);
+  const leftShiftIsKey = shiftCell("ShiftLeft"), rightShiftIsKey = shiftCell("ShiftRight");
+  const caseFree = leftShiftIsKey && rightShiftIsKey;
+  const pos = /* @__PURE__ */ new Map();
+  gridOf(layout).forEach((row, r) => row.forEach((ch, c) => {
+    if (ch !== "·" && !pos.has(ch)) pos.set(ch, [r, c]);
+  }));
+  const symPos = /* @__PURE__ */ new Map();
+  sym.forEach((row, r) => row.forEach((ch, c) => {
+    if (ch && !symPos.has(ch)) symPos.set(ch, [r, c]);
+  }));
+  const baseKey = (ch, shift0, kind) => {
+    const shift = caseFree ? null : shift0;
+    if (layout.thumb === ch) return { codes: [thumbCode], shift, kind: "thumb", label: keyLabel(thumbCode) };
+    const p = pos.get(ch);
+    const code = p && keyAt(board, p[0], p[1]);
+    return code ? { codes: codesFor(code), shift, kind, label: keyLabel(code, shift) } : null;
+  };
+  const usKey = (ch) => {
+    const k = US_CHAR.get(ch);
+    return k ? { codes: [k.code], shift: k.shift, kind: "base", label: ch } : null;
+  };
+  const thumbOnSpace = !!layout.thumb && thumbCode === "Space";
+  const pressFor = (ch) => {
+    if (ch === " ") return thumbOnSpace ? { codes: ["Enter"], shift: null, kind: "space", label: " " } : { codes: ["Space"], shift: null, kind: "space", label: " " };
+    if (ch === "\n") return thumbOnSpace ? { codes: ["Enter"], shift: null, kind: "enter", label: "⏎" } : layout.thumb && thumbCode === "Enter" ? { codes: ["Space"], shift: null, kind: "enter", label: "␣" } : { codes: ["Enter", "Space"], shift: null, kind: "enter", label: "⏎" };
+    const lower = ch.toLowerCase();
+    const upper = lower !== ch;
+    if (layout.us) {
+      const us = usKey(ch);
+      if (us) return us;
+    } else {
+      const base = baseKey(lower, upper, "base");
+      if (base) return base;
+      if (/[0-9]/.test(ch)) return usKey(ch);
+    }
+    if (FALLBACK[lower]) {
+      const vowel = layout.us ? usKey(FALLBACK[lower]) : baseKey(FALLBACK[lower], upper, "umlaut");
+      if (vowel) return { ...vowel, shift: upper, kind: "umlaut", label: upper ? vowel.label.toUpperCase() : vowel.label };
+    }
+    const punct = (layout.shift ?? SHIFTED_PUNCT)[ch];
+    if (punct && pos.has(punct)) {
+      const k = baseKey(punct, true, "base");
+      if (k) return k;
+    }
+    const s = symPos.get(ch);
+    const code = s && keyAt(board, s[0], s[1]);
+    if (code) return { codes: codesFor(code), shift: null, kind: "sym", label: keyLabel(code) };
+    return { codes: [], shift: null, kind: "offgrid", label: "□" };
+  };
+  const pressAfter = (prev, ch) => {
+    const rule = prev ? layout.adaptive?.find(([p, , t]) => p === prev.toLowerCase() && t === ch.toLowerCase()) : void 0;
+    if (!rule) return pressFor(ch);
+    const k = pressFor(ch === ch.toLowerCase() ? rule[1] : rule[1].toUpperCase());
+    return { ...k, kind: "adaptive" };
+  };
+  const keys = /* @__PURE__ */ new Set([...gridFor(board).flat().filter((c) => !!c), thumbCode]);
+  return { pressFor, pressAfter, rightShiftIsKey, leftShiftIsKey, caseFree, thumbCode, keys, layout, sym };
+}
+function firmwarePlan(layout, sym, thumbCode) {
+  const inner = makePlan(layout, "split", sym, thumbCode);
+  const pressFor = (ch) => {
+    if (ch === "\n") return { codes: ["=\n"], shift: null, kind: "enter", label: "⏎", char: "\n" };
+    const kind = inner.pressFor(ch).kind;
+    return { codes: [`=${ch}`], shift: null, kind: kind === "offgrid" || kind === "umlaut" ? "base" : kind, label: ch, char: ch };
+  };
+  return { ...inner, pressFor, pressAfter: (_prev, ch) => pressFor(ch), rightShiftIsKey: false, leftShiftIsKey: false, caseFree: false, keys: /* @__PURE__ */ new Set() };
+}
+var matches = (p, code, shift) => p.kind === "offgrid" || p.codes.includes(code) && (p.shift === null || p.shift === shift);
+var SUBST = { "„": '"', "“": '"', "”": '"', "»": '"', "«": '"', "‚": "'", "‘": "'", "’": "'", "‹": "'", "›": "'", "–": "-", "—": "-", "−": "-", "…": "...", "€": "EUR", " ": " ", " ": " ", " ": " " };
+function normalize(text) {
+  return [...text.replace(/\r/g, "")].map((ch) => {
+    if ("äöüÄÖÜß".includes(ch)) return ch;
+    if (SUBST[ch] !== void 0) return SUBST[ch];
+    return ch.normalize("NFD").replace(/[̀-ͯ]/g, "");
+  }).join("");
+}
+var signature = (word, plan) => [...word].map((ch) => {
+  const p = plan.pressFor(ch);
+  return `${p.codes[0]}:${p.shift}`;
+}).join(" ");
+var endsSentence = (word) => /[.!?]["'»“”)\]]*$/.test(word);
+function buildRows(text, plans2, qwerty, opts) {
+  const { keepLines: keepLines2, width = 52, omit = "none", shuffle = false, repeats = 1, compare = "text", random = Math.random } = opts;
+  const clean = normalize(text).trim();
+  const lines = keepLines2 ? clean.split("\n").map((l) => l.trim()).filter(Boolean) : [clean.replace(/\s+/g, " ")];
+  let words = lines.flatMap((l) => {
+    const ws = l.split(/\s+/);
+    return ws.map((word, i) => ({ word, endOfLine: keepLines2 && i === ws.length - 1 }));
+  });
+  if (omit === "qwerty") words = words.filter((w) => plans2.some((p) => signature(w.word, p) !== signature(w.word, qwerty)));
+  if (omit === "layouts") words = words.filter((w) => new Set(plans2.map((p) => signature(w.word, p))).size > 1);
+  if (shuffle) for (let i = words.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [words[i], words[j]] = [words[j], words[i]];
+  }
+  const chunks = [];
+  if (compare === "word") for (const w of words) chunks.push([w]);
+  else if (compare === "text") {
+    if (words.length) chunks.push(words);
+  } else {
+    let cur = [];
+    for (const w of words) {
+      cur.push(w);
+      if (w.endOfLine || endsSentence(w.word)) {
+        chunks.push(cur);
+        cur = [];
+      }
+    }
+    if (cur.length) chunks.push(cur);
+  }
+  const rows = [];
+  let row = [];
+  const flush = () => {
+    if (row.length) rows.push(row);
+    row = [];
+  };
+  const freshRow = compare !== "word" && plans2.length > 1;
+  chunks.forEach((chunk, ci) => {
+    plans2.forEach((plan, layout) => {
+      for (let n = 0; n < repeats; n++) {
+        const lastTurn = layout === plans2.length - 1 && n === repeats - 1;
+        if (freshRow) flush();
+        chunk.forEach(({ word, endOfLine }, wi) => {
+          const size = [...word].length;
+          if (row.length && row.length + size > width) flush();
+          let prev = null;
+          for (const ch of word) {
+            row.push({ real: ch, press: plan.pressAfter(prev, ch), layout });
+            prev = ch;
+          }
+          const lastWord = wi === chunk.length - 1;
+          if (ci === chunks.length - 1 && lastTurn && lastWord) return;
+          if (endOfLine && (compare !== "word" || lastTurn)) {
+            row.push({ real: "⏎", press: plan.pressFor("\n"), layout });
+            flush();
+          } else {
+            row.push({ real: " ", press: plan.pressFor(" "), layout });
+          }
+        });
+      }
+    });
+  });
+  flush();
+  return rows;
+}
+function offGrid(text, plan) {
+  const out = /* @__PURE__ */ new Set();
+  for (const ch of normalize(text)) if (!/\s/.test(ch) && plan.pressFor(ch).kind === "offgrid") out.add(ch);
+  return [...out];
+}
+var IDLE_MS = 3e3;
+var Session = class {
+  rows;
+  cells;
+  marks;
+  // 0 not typed, 1 correct, 2 wrong
+  pos = 0;
+  stats;
+  lastAt = null;
+  constructor(rows, layouts) {
+    this.rows = rows;
+    this.cells = rows.flatMap((r, row) => r.map((c) => ({ ...c, row })));
+    this.marks = new Uint8Array(this.cells.length);
+    this.stats = Array.from({ length: layouts }, () => ({ correct: 0, wrong: 0, ms: 0 }));
+  }
+  get done() {
+    return this.pos >= this.cells.length;
+  }
+  get current() {
+    return this.cells[this.pos];
+  }
+  type(code, shift, now) {
+    if (this.done) return false;
+    const cell = this.current;
+    const ok = matches(cell.press, code, shift);
+    const s = this.stats[cell.layout];
+    if (this.lastAt !== null && now - this.lastAt < IDLE_MS) s.ms += now - this.lastAt;
+    this.lastAt = now;
+    if (ok) s.correct++;
+    else s.wrong++;
+    this.marks[this.pos++] = ok ? 1 : 2;
+    return ok;
+  }
+  back(word = false) {
+    if (this.pos === 0) return;
+    this.marks[--this.pos] = 0;
+    if (word) {
+      while (this.pos > 0 && this.cells[this.pos - 1].real !== " " && this.cells[this.pos - 1].real !== "⏎") this.marks[--this.pos] = 0;
+    }
+    this.lastAt = null;
+  }
+};
+var wpm = (s) => s.ms > 2e3 ? s.correct / 5 / (s.ms / 6e4) : 0;
+var accuracy = (s) => s.correct + s.wrong ? s.correct / (s.correct + s.wrong) : 1;
+function duelScore(ratings, weights) {
+  let weighted = 0, weightSum = 0, raw = 0, n = 0;
+  ratings.forEach((r, i) => {
+    if (r === null || r === void 0) return;
+    weighted += r * weights[i];
+    weightSum += weights[i];
+    raw += r;
+    n++;
+  });
+  return { n, raw: n ? raw / (2 * n) : 0, weighted: weightSum ? weighted / (2 * weightSum) : 0 };
+}
+
+// tryout/app.ts
+var DATA = window.TRYOUT;
+var $ = (id) => document.getElementById(id);
+var COLORS = ["var(--a)", "var(--b)", "var(--c)", "var(--d)"];
+var QUICK = 25;
+var store = {
+  get(key, fallback) {
+    try {
+      const v = localStorage.getItem(key);
+      return v ? JSON.parse(v) : fallback;
+    } catch {
+      return fallback;
+    }
+  },
+  set(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+    }
+  }
+};
+var state = {
+  mode: "text",
+  board: "split",
+  picked: ["Mithril DE", "Vibranium-vv DE"],
+  textId: "de-kafka",
+  custom: store.get("tryout.custom", []),
+  thumbKey: store.get("tryout.thumbKey", "auto")
+};
+var thumbCodeOf = (l) => state.thumbKey === "auto" ? defaultThumb(state.board, l.thumbSide) : state.thumbKey;
+var thumbName = (code) => THUMB_KEYS.find(([c]) => c === code)?.[1] ?? code;
+var side = (l) => l.thumbSide === "left" ? "Left" : "Right";
+var allLayouts = () => [...DATA.layouts, ...state.custom];
+var byName = (name) => allLayouts().find((l) => l.name === name);
+var planOf = (l) => makePlan(l, state.board, DATA.sym, thumbCodeOf(l));
+var qwertyPlan = () => planOf(DATA.layouts.find((l) => l.us));
+var pickedLayouts = () => state.picked.map(byName).filter(Boolean);
+function readHash() {
+  try {
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (h.get("mode") === "duel") state.mode = "duel";
+    const b = h.get("board");
+    if (b === "regular" || b === "firmware") state.board = b;
+    const picked = h.get("layouts")?.split("|").filter(byName);
+    if (picked?.length) state.picked = picked;
+    const t = h.get("text");
+    if (t && DATA.texts.some((x) => x.id === t)) state.textId = t;
+  } catch {
+  }
+}
+function writeHash() {
+  const h = new URLSearchParams({ mode: state.mode, board: state.board, layouts: state.picked.join("|"), text: state.textId });
+  try {
+    history.replaceState(null, "", `#${h}`);
+  } catch {
+  }
+}
+function setSeg(id, value, on) {
+  const seg = $(id);
+  seg.querySelectorAll("button").forEach((b) => {
+    b.setAttribute("aria-pressed", String(b.dataset.v === value));
+    b.onclick = () => on(b.dataset.v);
+  });
+}
+function renderChips() {
+  const families = /* @__PURE__ */ new Map();
+  for (const l of allLayouts()) (families.get(l.family) ?? families.set(l.family, []).get(l.family)).push(l);
+  const box = $("layoutChips");
+  box.textContent = "";
+  for (const [family, layouts] of families) {
+    const h = document.createElement("div");
+    h.className = "family";
+    h.textContent = family;
+    const chips = document.createElement("div");
+    chips.className = "chips";
+    for (const l of layouts) {
+      const b = document.createElement("button");
+      b.className = "chip";
+      const i = state.picked.indexOf(l.name);
+      b.setAttribute("aria-pressed", String(i >= 0));
+      if (i >= 0 && (state.picked.length > 1 || state.mode === "duel")) {
+        const o = document.createElement("span");
+        o.className = "ord";
+        o.textContent = state.mode === "duel" ? "AB"[i] ?? "" : String(i + 1);
+        b.append(o);
+      }
+      b.append(l.name);
+      b.title = l.note ?? "";
+      b.onclick = () => toggleLayout(l.name);
+      chips.append(b);
+    }
+    box.append(h, chips);
+  }
+}
+function toggleLayout(name) {
+  const i = state.picked.indexOf(name);
+  if (i >= 0) {
+    if (state.picked.length > 1) state.picked.splice(i, 1);
+  } else {
+    state.picked.push(name);
+    if (state.mode === "duel" && state.picked.length > 2) state.picked.shift();
+  }
+  render();
+}
+function renderPreviews() {
+  const box = $("previews");
+  box.textContent = "";
+  const shown = pickedLayouts();
+  for (const l of shown) {
+    const d = document.createElement("div");
+    d.className = "preview";
+    const h = document.createElement("h3");
+    h.textContent = l.name;
+    const g = document.createElement("div");
+    g.className = "grid";
+    gridOf(l).forEach((row) => row.forEach((ch, c) => {
+      if (c === 6) {
+        const gap = document.createElement("span");
+        gap.className = "gap";
+        g.append(gap);
+      }
+      const s = document.createElement("span");
+      if (ch === "·") s.className = "empty";
+      else s.textContent = ch;
+      g.append(s);
+    }));
+    d.append(h, g);
+    if (l.thumb) {
+      const t = document.createElement("div");
+      t.className = "thumbline";
+      t.textContent = `${side(l)} thumb: ${l.thumb}${state.board === "firmware" ? "" : `, on ${thumbName(thumbCodeOf(l))}`}`;
+      d.append(t);
+    }
+    box.append(d);
+  }
+}
+function renderWarnings() {
+  const text = state.mode === "duel" ? DATA.keyduel[$("duelLang").value].map((w) => w.w).join(" ") : $("textInput").value;
+  const out = [];
+  for (const l of pickedLayouts()) {
+    const miss = offGrid(text, planOf(l));
+    if (miss.length) out.push(`${l.name} has no key for ${miss.join(" ")} (any key counts).`);
+    const plan = planOf(l);
+    if (l.thumb && state.board !== "firmware" && thumbCodeOf(l).startsWith("Meta")) out.push(`${l.name}: holding ⌘ into the next key sends ⌘+key, so ⌘Space opens Spotlight, ⌘W closes this tab and ⌘Q quits the browser. Run tryout/thumb-key.sh on and pick F13 to keep the ⌘ position without the shortcuts.`);
+    if (plan.caseFree) out.push(`${l.name} puts letters on both Shift keys here, so capitals count without Shift. The firmware has Shift on the home row instead.`);
+  }
+  $("warnings").textContent = out.join(" ");
+}
+function renderTextSelect() {
+  const sel = $("textSelect");
+  sel.textContent = "";
+  const groups = [
+    ["German", (t) => t.lang === "de"],
+    ["English", (t) => t.lang === "en"],
+    ["Code", (t) => t.lang === "code"]
+  ];
+  const usable = DATA.texts.filter((t) => state.board !== "regular" || t.board === "regular");
+  for (const [label, test] of groups) {
+    const items = usable.filter(test);
+    if (!items.length) continue;
+    const g = document.createElement("optgroup");
+    g.label = label;
+    for (const t of items) g.append(new Option(t.title, t.id));
+    sel.append(g);
+  }
+  const own = document.createElement("optgroup");
+  own.label = "Your own";
+  own.append(new Option("Paste your own text", "own"));
+  sel.append(own);
+  if (state.textId !== "own" && !usable.some((t) => t.id === state.textId)) state.textId = usable[0].id;
+  sel.value = state.textId;
+}
+function applyText() {
+  const t = DATA.texts.find((x) => x.id === state.textId);
+  const src = $("textSource");
+  src.textContent = "";
+  const input = $("textInput");
+  if (!t) {
+    input.value = store.get("tryout.ownText", "");
+    src.textContent = "Line breaks are kept and typed with Enter.";
+    return;
+  }
+  input.value = t.text;
+  if (/^https?:/.test(t.source)) {
+    const a = document.createElement("a");
+    a.href = t.source;
+    a.textContent = t.source;
+    a.target = "_blank";
+    a.rel = "noreferrer";
+    src.append(a, ` (${t.license})`);
+  } else src.textContent = `${t.source} (${t.license})`;
+}
+var keepLines = () => {
+  const t = DATA.texts.find((x) => x.id === state.textId);
+  return t ? t.kind === "code" : true;
+};
+var session = null;
+var plans = [];
+var names = [];
+var held = /* @__PURE__ */ new Set();
+var onFinish = null;
+var restartFn = null;
+function openOverlay() {
+  $("overlay").classList.add("open");
+  held.clear();
+  document.activeElement?.blur();
+}
+function closeOverlay() {
+  $("overlay").classList.remove("open");
+  session = null;
+  rateFor = null;
+}
+function startSession(rows, usedPlans, usedNames, finish, restart) {
+  session = new Session(rows, usedPlans.length);
+  plans = usedPlans;
+  names = usedNames;
+  onFinish = finish;
+  restartFn = restart;
+  rateFor = null;
+  $("rate").classList.remove("open");
+  $("result").textContent = "";
+  $("typing").hidden = false;
+  $("liveBoard").hidden = false;
+  $("layerline").hidden = false;
+  drawTyping();
+  openOverlay();
+}
+function rowEl(cells, start, s, next) {
+  const wrap = document.createElement("div");
+  wrap.className = next ? "tr next" : "tr";
+  const keys = document.createElement("div");
+  keys.className = "keys";
+  const real = document.createElement("div");
+  real.className = "real";
+  cells.forEach((c, i) => {
+    const idx = start + i;
+    const k = document.createElement("span");
+    k.textContent = c.press.label;
+    const m = s.marks[idx];
+    const cls = [];
+    if (m) {
+      cls.push(`m${m}`);
+      if (c.press.label === " ") cls.push("blank");
+    } else if (c.press.kind !== "base" && c.press.kind !== "space") cls.push(`c-${c.press.kind}`);
+    if (idx === s.pos) cls.push("cursor");
+    k.className = cls.join(" ");
+    if (plans.length > 1 && !m) k.style.borderBottom = `2px solid ${COLORS[c.layout % COLORS.length]}`;
+    keys.append(k);
+    const r = document.createElement("span");
+    r.textContent = c.real;
+    if (m) r.className = `m${m}`;
+    real.append(r);
+  });
+  wrap.append(keys, real);
+  return wrap;
+}
+function drawTyping() {
+  const s = session;
+  if (!s) return;
+  const box = $("typing");
+  box.textContent = "";
+  const curRow = s.done ? s.rows.length - 1 : s.current.row;
+  const startOf = (row) => s.rows.slice(0, row).reduce((n, r) => n + r.length, 0);
+  for (const row of [curRow, curRow + 1]) {
+    if (row >= s.rows.length) continue;
+    const start = startOf(row);
+    box.append(rowEl(s.cells.slice(start, start + s.rows[row].length), start, s, row !== curRow));
+  }
+  drawBar();
+  drawBoard();
+}
+function drawBar() {
+  const s = session;
+  const bar = $("topbar");
+  bar.textContent = "";
+  const li = s.done ? s.cells[s.cells.length - 1]?.layout ?? 0 : s.current.layout;
+  const tag = document.createElement("span");
+  tag.className = "tag";
+  tag.style.background = COLORS[li % COLORS.length];
+  tag.textContent = names[li];
+  const pct2 = document.createElement("span");
+  pct2.textContent = `${s.pos} / ${s.cells.length}`;
+  bar.append(tag, pct2);
+  if (duel && !s.done) {
+    const w = document.createElement("span");
+    w.textContent = `Word ${duel.i + 1} of ${duel.words.length}`;
+    bar.append(w);
+  }
+  s.stats.forEach((st, i) => {
+    if (s.stats.length === 1 && !st.correct && !st.wrong) return;
+    const x = document.createElement("span");
+    x.textContent = `${s.stats.length > 1 ? names[i] + ": " : ""}${Math.round(wpm(st))} wpm, ${Math.round(accuracy(st) * 100)}%`;
+    bar.append(x);
+  });
+}
+function drawBoard() {
+  const s = session;
+  const b = $("liveBoard");
+  b.textContent = "";
+  const line = $("layerline");
+  line.textContent = "";
+  if (s.done) {
+    b.hidden = true;
+    return;
+  }
+  b.hidden = false;
+  const cell = s.current;
+  const plan = plans[cell.layout];
+  const isSym = cell.press.kind === "sym";
+  const grid = isSym ? plan.sym : gridOf(plan.layout).map((r) => r.map((ch) => ch === "·" ? null : ch));
+  b.className = isSym ? "board sym" : "board";
+  const rule = plan.layout.adaptive?.find(([p, , t]) => t === cell.real.toLowerCase() && p === (s.cells[s.pos - 1]?.real ?? "").toLowerCase());
+  line.textContent = isSym ? "Sym layer" : cell.press.kind === "thumb" ? `${side(plan.layout)} thumb: ${plan.layout.thumb}` : cell.press.kind === "enter" ? "Enter" : cell.press.kind === "space" && cell.press.codes[0] === "Enter" ? `Space is on Enter (${plan.layout.thumb} has the Space key)` : cell.press.kind === "umlaut" ? "Umlaut on its vowel" : cell.press.kind === "adaptive" && rule ? `Adaptive key: after ${rule[0]}, the ${rule[1]} key types ${rule[2]}` : "";
+  const firmware = state.board === "firmware";
+  const qwertyShown = plan.layout.us === true;
+  grid.forEach((row, r) => row.forEach((ch, c) => {
+    if (c === 6) {
+      const g = document.createElement("div");
+      g.className = "gap";
+      b.append(g);
+    }
+    const d = document.createElement("div");
+    const code = keyAt(state.board, r, c);
+    if (!ch && !code) {
+      d.className = "none";
+      b.append(d);
+      return;
+    }
+    d.textContent = ch ?? "";
+    const small = document.createElement("small");
+    if (!qwertyShown && !firmware) small.textContent = keyLabel(code);
+    d.append(small);
+    if (code && cell.press.codes.some((x) => x === code)) d.classList.add("hit");
+    if (qwertyShown && ch && cell.press.label.toLowerCase() === ch) d.classList.add("hit");
+    const want = cell.press.kind === "adaptive" && rule ? rule[1] : cell.press.char?.toLowerCase();
+    if (firmware && ch && want === ch) d.classList.add("hit");
+    b.append(d);
+  }));
+}
+function showSummary() {
+  const s = session;
+  const box = $("result");
+  box.textContent = "";
+  $("typing").hidden = true;
+  $("liveBoard").hidden = true;
+  $("layerline").hidden = true;
+  const t = document.createElement("table");
+  const head = t.insertRow();
+  for (const h of ["Layout", "wpm", "Accuracy", "Wrong keys"]) {
+    const th = document.createElement("th");
+    th.textContent = h;
+    if (h !== "Layout") th.className = "num";
+    head.append(th);
+  }
+  s.stats.forEach((st, i) => {
+    const r = t.insertRow();
+    [names[i], String(Math.round(wpm(st))), `${Math.round(accuracy(st) * 100)}%`, String(st.wrong)].forEach((v, j) => {
+      const c = r.insertCell();
+      c.textContent = v;
+      if (j) c.className = "num";
+    });
+  });
+  const p = document.createElement("p");
+  p.className = "note";
+  p.style.marginTop = "12px";
+  p.textContent = "Speed on an unfamiliar layout mostly reflects how the mapping reads, so treat it as a rough signal.";
+  box.append(t, p);
+}
+var duel = null;
+var rateFor = null;
+var duelKey = (a, b, lang, board) => `tryout.duel.${board}.${lang}.${a}|${b}`;
+function currentDuelKey(lang = $("duelLang").value) {
+  const [a, b] = state.picked;
+  return a && b ? duelKey(a, b, lang, state.board) : null;
+}
+function startDuel() {
+  const [a, b] = pickedLayouts();
+  if (!a || !b) return;
+  const lang = $("duelLang").value;
+  const words = DATA.keyduel[lang];
+  const key = currentDuelKey(lang);
+  const ratings = store.get(key, Array(words.length).fill(null));
+  const first = ratings.findIndex((r) => r === null);
+  duel = { words, ratings, key, a, b, i: first < 0 ? 0 : first, repeats: +$("duelRepeats").value };
+  nextDuelWord();
+}
+function nextDuelWord() {
+  const d = duel;
+  const ps = [planOf(d.a), planOf(d.b)];
+  const rows = d.words[d.i].w;
+  const cells = [0, 1].map((li) => buildRows(rows, [ps[li]], qwertyPlan(), { keepLines: false, repeats: d.repeats }).flat().map((c) => ({ ...c, layout: li })));
+  startSession(cells, ps, [`A: ${d.a.name}`, `B: ${d.b.name}`], showRating, nextDuelWord);
+}
+var RATINGS = [["1", 2, "A clearly"], ["2", 1, "A slightly"], ["3", 0, "Same"], ["4", -1, "B slightly"], ["5", -2, "B clearly"]];
+function showRating() {
+  const d = duel;
+  rateFor = d;
+  const box = $("rate");
+  box.textContent = "";
+  $("typing").hidden = true;
+  $("liveBoard").hidden = true;
+  $("layerline").hidden = true;
+  const word = document.createElement("div");
+  word.className = "word";
+  word.textContent = d.words[d.i].w;
+  const q = document.createElement("div");
+  q.textContent = "Which felt better?";
+  const opts = document.createElement("div");
+  opts.className = "opts";
+  for (const [k, value, label] of RATINGS) {
+    const b = document.createElement("button");
+    b.textContent = `${k}  ${label}`;
+    b.onclick = () => rate(value);
+    opts.append(b);
+  }
+  const again = document.createElement("button");
+  again.textContent = "Tab  Type it again";
+  again.onclick = () => {
+    rateFor = null;
+    nextDuelWord();
+  };
+  opts.append(again);
+  box.append(word, q, opts);
+  box.classList.add("open");
+}
+function rate(value) {
+  const d = duel;
+  d.ratings[d.i] = value;
+  store.set(d.key, d.ratings);
+  rateFor = null;
+  const done = d.ratings.filter((r) => r !== null).length;
+  const nextOpen = d.ratings.findIndex((r) => r === null);
+  if (nextOpen < 0 || done === QUICK) {
+    duel = null;
+    closeOverlay();
+    renderDuelResults();
+    return;
+  }
+  d.i = nextOpen;
+  nextDuelWord();
+}
+var pct = (x) => `${x > 0 ? "+" : ""}${Math.round(x * 100)}%`;
+function scoreFor(lang) {
+  const key = currentDuelKey(lang);
+  const words = DATA.keyduel[lang];
+  const ratings = key ? store.get(key, []) : [];
+  return duelScore(ratings, words.map((w) => w.weight));
+}
+function renderDuelResults() {
+  const box = $("duelResults");
+  box.textContent = "";
+  const [a, b] = state.picked;
+  if (!a || !b) {
+    box.textContent = "Pick two layouts above.";
+    box.className = "warn";
+    $("mixResult").textContent = "";
+    return;
+  }
+  box.className = "";
+  const t = document.createElement("table");
+  const head = t.insertRow();
+  for (const h of ["List", "Rated", "Weighted", "Unweighted"]) {
+    const th = document.createElement("th");
+    th.textContent = h;
+    if (h !== "List") th.className = "num";
+    head.append(th);
+  }
+  for (const [lang, label] of [["de", "German"], ["en", "English"]]) {
+    const s = scoreFor(lang);
+    const r = t.insertRow();
+    [label, `${s.n} / 100`, s.n ? pct(s.weighted) : "-", s.n ? pct(s.raw) : "-"].forEach((v, j) => {
+      const c = r.insertCell();
+      c.textContent = v;
+      if (j) c.className = "num";
+    });
+  }
+  const note = document.createElement("p");
+  note.className = "note";
+  note.style.marginTop = "8px";
+  note.textContent = `Positive favours A (${a}), negative favours B (${b}). Ratings are kept per layout pair, list and keyboard.`;
+  box.append(t, note);
+  const de = scoreFor("de"), en = scoreFor("en");
+  const share = Math.min(100, Math.max(0, +$("mixDe").value || 0)) / 100;
+  $("mixResult").textContent = de.n && en.n ? `Weighted mix: ${pct(de.weighted * share + en.weighted * (1 - share))}` : "The mix appears once both lists have ratings.";
+}
+var TYPING = /^(Key[A-Z]|Digit[0-9]|Backquote|Minus|Equal|BracketLeft|BracketRight|Backslash|Semicolon|Quote|Comma|Period|Slash|IntlBackslash|Space|Enter)$/;
+window.addEventListener("keydown", (e) => {
+  if (!$("overlay").classList.contains("open")) return;
+  if (e.code === "Escape") {
+    closeOverlay();
+    duel = null;
+    renderDuelResults();
+    e.preventDefault();
+    return;
+  }
+  if (rateFor) {
+    if (e.code === "Tab") {
+      e.preventDefault();
+      rateFor = null;
+      nextDuelWord();
+      return;
+    }
+    const hit = RATINGS.find(([k]) => e.code === `Digit${k}`);
+    if (hit) {
+      e.preventDefault();
+      rate(hit[1]);
+    }
+    return;
+  }
+  const s = session;
+  const metaThumb = plans.some((p) => p.thumbCode.startsWith("Meta") && p.layout.thumb);
+  if (!s || e.metaKey && !metaThumb || e.ctrlKey && e.code !== "Backspace") return;
+  const plan = !s.done ? plans[s.current.layout] : plans[0];
+  if (e.code === "ShiftLeft" && !plan?.leftShiftIsKey || e.code === "ShiftRight" && !plan?.rightShiftIsKey) {
+    held.add("shift:" + e.code);
+    return;
+  }
+  const code = state.board === "firmware" ? e.key === "Enter" ? "=\n" : [...e.key].length === 1 ? `=${e.key}` : e.code : e.code;
+  if (e.repeat) {
+    e.preventDefault();
+    if (e.code !== "Backspace") return;
+  }
+  const expected = s.done ? null : s.current.press;
+  const expectedHere = expected?.codes.includes(code);
+  if (e.code === "Backspace" && !expectedHere) {
+    e.preventDefault();
+    if (s.done) {
+      $("result").textContent = "";
+      $("typing").hidden = false;
+      $("layerline").hidden = false;
+    }
+    s.back(e.altKey || e.ctrlKey);
+    drawTyping();
+    return;
+  }
+  const typingKey = state.board === "firmware" ? code.startsWith("=") : TYPING.test(code) || !!plan?.keys.has(code);
+  if (!typingKey && !expectedHere) {
+    if (e.code === "Tab") e.preventDefault();
+    return;
+  }
+  e.preventDefault();
+  if (s.done) return;
+  s.type(code, held.size > 0, performance.now());
+  if (s.done) {
+    drawTyping();
+    if (onFinish) onFinish();
+    else showSummary();
+    return;
+  }
+  drawTyping();
+});
+window.addEventListener("keyup", (e) => {
+  held.delete("shift:" + e.code);
+});
+window.addEventListener("blur", () => held.clear());
+function render() {
+  setSeg("mode", state.mode, (v) => {
+    state.mode = v;
+    if (v === "duel" && state.picked.length > 2) state.picked = state.picked.slice(0, 2);
+    if (v === "duel" && state.picked.length < 2) {
+      const fallback = allLayouts().find((l) => l.name.startsWith("AdNW") && !state.picked.includes(l.name));
+      if (fallback) state.picked.push(fallback.name);
+    }
+    render();
+  });
+  setSeg("board", state.board, (v) => {
+    state.board = v;
+    renderTextSelect();
+    applyText();
+    render();
+  });
+  const tk = $("thumbKey");
+  if (!tk.options.length) {
+    tk.append(new Option("Auto: Space on split (space moves to Enter), left ⌘ on regular (right thumb: Enter, right ⌥)", "auto"));
+    for (const [c, n] of THUMB_KEYS) tk.append(new Option(n, c));
+    tk.onchange = () => {
+      state.thumbKey = tk.value;
+      store.set("tryout.thumbKey", tk.value);
+      render();
+    };
+  }
+  tk.value = state.thumbKey;
+  $("thumbLabel").hidden = state.board === "firmware";
+  $("textPanel").hidden = state.mode !== "text";
+  $("duelPanel").hidden = state.mode !== "duel";
+  $("layoutsHeading").textContent = state.mode === "duel" ? "Layouts (pick A, then B)" : "Layouts (pick one, or several to compare)";
+  $("compareLabel").hidden = state.picked.length < 2;
+  renderChips();
+  renderPreviews();
+  renderWarnings();
+  renderDuelResults();
+  writeHash();
+}
+function startText() {
+  const raw = $("textInput").value;
+  const layouts = pickedLayouts();
+  if (!raw.trim() || !layouts.length) return;
+  const ps = layouts.map(planOf);
+  const opts = { keepLines: keepLines(), omit: $("omit").value, shuffle: $("order").value === "shuffle", compare: $("compare").value };
+  const rows = buildRows(raw, ps, qwertyPlan(), opts);
+  if (!rows.length) {
+    $("warnings").textContent = "Every word was skipped by the Words setting.";
+    return;
+  }
+  startSession(rows, ps, layouts.map((l) => l.name), null, startText);
+}
+$("startText").onclick = startText;
+$("startDuel").onclick = startDuel;
+$("exit").onclick = () => {
+  closeOverlay();
+  duel = null;
+  renderDuelResults();
+};
+$("restart").onclick = () => restartFn?.();
+$("resetDuel").onclick = () => {
+  const key = currentDuelKey();
+  if (key) {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+    }
+  }
+  renderDuelResults();
+};
+$("textSelect").onchange = (e) => {
+  state.textId = e.target.value;
+  applyText();
+  render();
+};
+$("textInput").oninput = () => {
+  if (state.textId === "own") store.set("tryout.ownText", $("textInput").value);
+  renderWarnings();
+};
+$("duelLang").onchange = () => {
+  renderWarnings();
+  renderDuelResults();
+};
+$("mixDe").oninput = renderDuelResults;
+$("customAdd").onclick = () => {
+  const input = $("customInput");
+  const lines = input.value.split("\n").map((l) => l.trimEnd()).filter(Boolean);
+  if (lines.length < 3) {
+    $("warnings").textContent = "A custom layout needs three rows.";
+    return;
+  }
+  const name = `Custom ${state.custom.length + 1}`;
+  const thumb = lines[3]?.trim();
+  state.custom.push({ name, family: "your own", rows: lines.slice(0, 3), ...thumb ? { thumb } : {} });
+  store.set("tryout.custom", state.custom);
+  state.picked.push(name);
+  if (state.mode === "duel" && state.picked.length > 2) state.picked.shift();
+  input.value = "";
+  render();
+};
+readHash();
+renderTextSelect();
+applyText();
+render();
+</script>
+</body>
+</html>

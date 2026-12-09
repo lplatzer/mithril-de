@@ -1,0 +1,122 @@
+[
+ {
+  "id": "en-austen",
+  "lang": "en",
+  "board": "regular",
+  "kind": "prose",
+  "title": "Austen, Pride and Prejudice",
+  "source": "https://www.gutenberg.org/ebooks/1342",
+  "license": "Project Gutenberg, public domain",
+  "text": "It is a truth universally acknowledged, that a single man in possession of a good fortune must be in want of a wife. However little known the feelings or views of such a man may be on his first entering a neighbourhood, this truth is so well fixed in the minds of the surrounding families, that he is considered as the rightful property of some one or other of their daughters. “My dear Mr. Bennet,” said his lady to him one day, “have you heard that Netherfield Park is let at last?” Mr. Bennet replied that he had not. “But it is,” returned she; “for Mrs. Long has just been here, and she told me all about it.” Mr. Bennet made no answer. “Do not you want to know who has taken it?” cried his wife, impatiently."
+ },
+ {
+  "id": "en-holmes",
+  "lang": "en",
+  "board": "regular",
+  "kind": "prose",
+  "title": "Doyle, A Scandal in Bohemia",
+  "source": "https://www.gutenberg.org/ebooks/1661",
+  "license": "Project Gutenberg, public domain",
+  "text": "To Sherlock Holmes she is always the woman. I have seldom heard him mention her under any other name. In his eyes she eclipses and predominates the whole of her sex. It was not that he felt any emotion akin to love for Irene Adler. All emotions, and that one particularly, were abhorrent to his cold, precise but admirably balanced mind. He was, I take it, the most perfect reasoning and observing machine that the world has seen, but as a lover he would have placed himself in a false position. He never spoke of the softer passions, save with a gibe and a sneer. They were admirable things for the observer—excellent for drawing the veil from men’s motives and actions."
+ },
+ {
+  "id": "en-coffee",
+  "lang": "en",
+  "board": "regular",
+  "kind": "prose",
+  "title": "Wikipedia: Coffee",
+  "source": "https://en.wikipedia.org/wiki/Coffee",
+  "license": "Wikipedia, CC BY-SA 4.0",
+  "text": "Coffee is a beverage brewed from roasted, ground coffee beans. Dark-colored and bitter, coffee has a stimulating effect on humans due to its caffeine content; however decaffeinated coffee is also commercially available. There are also various coffee substitutes. Coffee production begins when the seeds from coffee cherries, the Coffea plant's fruits, are separated to produce unroasted green coffee beans. The \"beans\" are roasted and then ground into fine particles. Coffee is brewed from the ground roasted beans, which are typically steeped in hot water before being filtered out. It is usually served hot, although chilled or iced coffee is common. Coffee can be prepared and presented in a variety of ways, e.g., espresso, French press, caffè latte, or already-brewed canned coffee."
+ },
+ {
+  "id": "en-bicycle",
+  "lang": "en",
+  "board": "regular",
+  "kind": "prose",
+  "title": "Wikipedia: Bicycle",
+  "source": "https://en.wikipedia.org/wiki/Bicycle",
+  "license": "Wikipedia, CC BY-SA 4.0",
+  "text": "A bicycle, also called a pedal cycle, bike, push-bike or cycle, is a human-powered or motor-assisted, pedal-driven, single-track vehicle, with two wheels attached to a frame, one behind the other. A bicycle rider is called a cyclist or bicyclist. The bicycle was invented in Europe in the 19th century. By the early 21st century, there were more than 1 billion bicycles. Bicycles are the principal means of transport in many regions. They are also popular for recreation, and have been adapted for use as children's toys. Bicycles are used for commuting, shopping, fitness, military and police applications, courier services, bicycle racing, and artistic cycling."
+ },
+ {
+  "id": "de-kafka",
+  "lang": "de",
+  "board": "regular",
+  "kind": "prose",
+  "title": "Kafka, Die Verwandlung",
+  "source": "https://www.gutenberg.org/ebooks/22367",
+  "license": "Project Gutenberg, public domain",
+  "text": "Als Gregor Samsa eines Morgens aus unruhigen Träumen erwachte, fand er sich in seinem Bett zu einem ungeheueren Ungeziefer verwandelt. Er lag auf seinem panzerartig harten Rücken und sah, wenn er den Kopf ein wenig hob, seinen gewölbten, braunen, von bogenförmigen Versteifungen geteilten Bauch, auf dessen Höhe sich die Bettdecke, zum gänzlichen Niedergleiten bereit, kaum noch erhalten konnte. Seine vielen, im Vergleich zu seinem sonstigen Umfang kläglich dünnen Beine flimmerten ihm hilflos vor den Augen. »Was ist mit mir geschehen?« dachte er. Es war kein Traum. Sein Zimmer, ein richtiges, nur etwas zu kleines Menschenzimmer, lag ruhig zwischen den vier wohlbekannten Wänden."
+ },
+ {
+  "id": "de-gg",
+  "lang": "de",
+  "board": "regular",
+  "kind": "prose",
+  "title": "Grundgesetz, Art. 1 bis 3",
+  "source": "https://www.gesetze-im-internet.de/gg/",
+  "license": "Amtliches Werk, § 5 UrhG",
+  "text": "Die Würde des Menschen ist unantastbar. Sie zu achten und zu schützen ist Verpflichtung aller staatlichen Gewalt. Das Deutsche Volk bekennt sich darum zu unverletzlichen und unveräußerlichen Menschenrechten als Grundlage jeder menschlichen Gemeinschaft, des Friedens und der Gerechtigkeit in der Welt. Die nachfolgenden Grundrechte binden Gesetzgebung, vollziehende Gewalt und Rechtsprechung als unmittelbar geltendes Recht. Jeder hat das Recht auf die freie Entfaltung seiner Persönlichkeit, soweit er nicht die Rechte anderer verletzt und nicht gegen die verfassungsmäßige Ordnung oder das Sittengesetz verstößt. Jeder hat das Recht auf Leben und körperliche Unversehrtheit. Die Freiheit der Person ist unverletzlich. In diese Rechte darf nur auf Grund eines Gesetzes eingegriffen werden. Alle Menschen sind vor dem Gesetz gleich. Männer und Frauen sind gleichberechtigt. Der Staat fördert die tatsächliche Durchsetzung der Gleichberechtigung von Frauen und Männern und wirkt auf die Beseitigung bestehender Nachteile hin. Niemand darf wegen seines Geschlechtes, seiner Abstammung, seiner Rasse, seiner Sprache, seiner Heimat und Herkunft, seines Glaubens, seiner religiösen oder politischen Anschauungen benachteiligt oder bevorzugt werden. Niemand darf wegen seiner Behinderung benachteiligt werden."
+ },
+ {
+  "id": "de-kaffee",
+  "lang": "de",
+  "board": "regular",
+  "kind": "prose",
+  "title": "Wikipedia: Kaffee",
+  "source": "https://de.wikipedia.org/wiki/Kaffee",
+  "license": "Wikipedia, CC BY-SA 4.0",
+  "text": "Kaffee ist ein je nach Röstgrad braunes bis schwarzes, psychotropes, coffeinhaltiges Getränk, das aus gerösteten und gemahlenen Kaffeebohnen, den Samen der Kaffeepflanze, und heißem bzw. kaltem Wasser hergestellt wird. Röst- und Mahlgrad variieren je nach Zubereitungsart. Kaffee ist ein Genussmittel. Die Kaffeebohnen werden aus Steinfrüchten verschiedener Pflanzenarten aus der Familie der Rubiaceae gewonnen. Die beiden wichtigsten Arten der Kaffeepflanze sind Coffea arabica (Arabica-Kaffee) und Coffea canephora (Robusta-Kaffee) mit vielen Sorten und Varietäten. Je nach Sorte und Anbauort gibt es unterschiedliche Qualitätsstufen. Kaffee wird in über 50 Ländern weltweit angebaut."
+ },
+ {
+  "id": "de-schreibmaschine",
+  "lang": "de",
+  "board": "regular",
+  "kind": "prose",
+  "title": "Wikipedia: Schreibmaschine",
+  "source": "https://de.wikipedia.org/wiki/Schreibmaschine",
+  "license": "Wikipedia, CC BY-SA 4.0",
+  "text": "Eine Schreibmaschine ist ein von Hand oder elektromechanisch angetriebenes Gerät, das dazu dient, Text allgemein mit Drucktypen zu schreiben und hauptsächlich auf Papier darzustellen. Zur Auswahl und zum Abdruck beziehungsweise zur Wiedergabe der Zeichen wird vorrangig eine Tastatur benutzt. Manche frühen Modelle hatten jedoch nicht das übliche Tastenfeld, sondern einen Zeiger, mit dem das Zeichen vor dem Anschlag nur einer Taste auf einer Skala ausgewählt wurde. In ihrer Spätform als „Schreibautomat“ ist die Schreibmaschine ein Vorläufer des Computers, dessen Tastaturbelegung weitgehend der der Schreibmaschine entspricht und in dem viele vom Maschinenschreiben bekannte Funktionen für die moderne Textverarbeitung übernommen sind."
+ },
+ {
+  "id": "en-git",
+  "lang": "en",
+  "board": "split",
+  "kind": "prose",
+  "title": "Wikipedia: Git",
+  "source": "https://en.wikipedia.org/wiki/Git",
+  "license": "Wikipedia, CC BY-SA 4.0",
+  "text": "Git is a distributed version control software system that is capable of managing versions of source code or data. It is often used to control source code by programmers who are developing software collaboratively. It was originally created by Linus Torvalds for version control in the development of the Linux kernel. Design goals of Git include speed, data integrity, and support for distributed, non-linear workflows—thousands of parallel branches running on different computers. As with most other distributed version control systems, and unlike most client–server systems, Git maintains a local copy of the entire repository, also known as the \"repo\", with history and version-tracking abilities, independent of network access or a central server."
+ },
+ {
+  "id": "en-qmk",
+  "lang": "en",
+  "board": "split",
+  "kind": "prose",
+  "title": "QMK docs: Chordal Hold",
+  "source": "https://docs.qmk.fm/tap_hold#chordal-hold",
+  "license": "QMK docs, GPL-2.0",
+  "text": "Chordal Hold is intended to be used together with either Permissive Hold or Hold\nOn Other Key Press. Chordal Hold is enabled by adding to your `config.h`:\n\n#define CHORDAL_HOLD\n\nChordal Hold implements, by default, an \"opposite hands\" rule. Suppose a\ntap-hold key is pressed and then, before the tapping term, another key is\npressed. With Chordal Hold, the tap-hold key is settled as tapped if the two\nkeys are on the same hand.\n\nOtherwise, if the keys are on opposite hands, Chordal Hold introduces no new\nbehavior. Hold On Other Key Press or Permissive Hold may be used together with\nChordal Hold to configure the behavior in the opposite hands case. With Hold On\nOther Key Press, an opposite hands chord is settled immediately as held. Or with\nPermissive Hold, an opposite hands chord is settled as held provided the other\nkey is pressed and released (nested press) before releasing the tap-hold key."
+ },
+ {
+  "id": "de-vcs",
+  "lang": "de",
+  "board": "split",
+  "kind": "prose",
+  "title": "Wikipedia: Versionsverwaltung",
+  "source": "https://de.wikipedia.org/wiki/Versionsverwaltung",
+  "license": "Wikipedia, CC BY-SA 4.0",
+  "text": "Eine Versionsverwaltung ist ein System, das zur Erfassung von Änderungen an Dokumenten oder Dateien verwendet wird. Alle Versionen werden in einem Archiv mit Zeitstempel und Benutzerkennung gesichert und können später wiederhergestellt werden. Versionsverwaltungssysteme werden typischerweise in der Softwareentwicklung eingesetzt, um Quelltexte zu verwalten. Versionsverwaltung kommt auch bei Büroanwendungen oder Content-Management-Systemen zum Einsatz. Ein Beispiel ist die Protokollierung in vielen Wikis, etwa in Wikipedia: Hier erzeugt die Software nach jeder Änderung eines Artikels eine neue Version. Alle Versionen bilden eine Kette, in der die jeweils letzte Version gültig ist; es sind meist keine Varianten vorgesehen."
+ },
+ {
+  "id": "de-tastatur",
+  "lang": "de",
+  "board": "split",
+  "kind": "prose",
+  "title": "Wikipedia: Tastaturbelegung",
+  "source": "https://de.wikipedia.org/wiki/Tastaturbelegung",
+  "license": "Wikipedia, CC BY-SA 4.0",
+  "text": "Die Tastaturbelegung (auch Tastaturlayout) beschreibt sowohl die Kodierung der einzelnen Tasten als auch deren Lage und Anzahl auf der Tastatur einer Schreibmaschine, eines Textverarbeitungssystems oder Computerterminals. Je nach Anwendung und Einsatzzweck gibt es verschiedene Varianten, spezielle Tasten für bestimmte Funktionen, wie auch besondere Tastaturen an Kassensystemen. Grundsätzlich muss zwischen der physischen Belegung – d. h. der mechanischen Anordnung der bedruckten Tasten im Tastenfeld (englisch keyboard layout) – und einer variablen, über Software anpassbaren Tastaturbelegung (auch Tastenbelegung oder Tastatur-Zeichenbelegung, englisch keyboard mapping) – also der Zuordnung von Zeichen und Funktionen zu bestimmten Tasten – unterschieden werden."
+ }
+]

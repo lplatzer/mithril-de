@@ -1,0 +1,16 @@
+{
+  "name": "keyboard-mithril",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.21.0",
+  "scripts": {
+    "fetch-oryx": "node generator/fetch-oryx.ts",
+    "mithril": "node generator/mithril.ts",
+    "compile": "node generator/mithril.ts --compile",
+    "tryout:build": "node tryout/build.ts",
+    "tryout:check": "node tryout/check.ts"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

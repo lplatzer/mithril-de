@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout Try-Out</title>
+<style>
+:root {
+  --bg: #2b2d31; --panel: #36383e; --line: #4b4e56; --text: #e6e6e6; --dim: #a4a7ae; --faint: #6f727a;
+  --ok: #9ea8ff; --bad: #ff7f7f; --sym: #f2c063; --thumb: #6fd6e8; --accent: #7fd1ae;
+  --a: #79b8ff; --b: #ff9a8b; --c: #c3a6ff; --d: #8fd694;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 15px; margin: 28px 0 10px; color: var(--dim); font-weight: 600; }
+p { margin: 0 0 10px; }
+a { color: var(--ok); }
+.lead { color: var(--dim); margin-bottom: 20px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; background: transparent; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #17211c; font-weight: 600; }
+button, select, textarea, input { font: inherit; color: var(--text); }
+button { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 7px 12px; cursor: pointer; }
+button:hover { border-color: var(--dim); }
+button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #17211c; font-weight: 600; padding: 9px 18px; }
+select, textarea, input { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; }
+select { max-width: 100%; }
+textarea { width: 100%; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.family { color: var(--faint); font-size: 12px; margin: 10px 0 5px; }
+.chip { padding: 3px 9px; font-size: 13px; border-radius: 14px; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #17211c; font-weight: 600; }
+.chip .ord { font-weight: 700; margin-right: 5px; }
+.previews { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; }
+.preview { background: var(--panel); border-radius: 8px; padding: 10px 12px; }
+.preview h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; }
+.grid { display: grid; grid-template-columns: repeat(6, 26px) 12px repeat(6, 26px); gap: 2px; }
+.grid span { height: 26px; display: flex; align-items: center; justify-content: center; background: #2b2d31; border-radius: 3px; font-size: 14px; }
+.grid span.empty { background: transparent; }
+.grid span.gap { background: transparent; }
+.thumbline { color: var(--dim); font-size: 12px; margin-top: 6px; }
+.warn { color: var(--sym); font-size: 13px; margin: 8px 0 0; }
+details { margin-top: 12px; }
+summary { cursor: pointer; color: var(--dim); }
+.note { color: var(--dim); font-size: 13px; }
+.src { font-size: 13px; color: var(--dim); margin-top: 6px; }
+ul.plain { margin: 0; padding-left: 18px; }
+table { border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+th, td { text-align: left; padding: 4px 14px 4px 0; border-bottom: 1px solid var(--line); }
+th { color: var(--dim); font-weight: 500; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+#overlay { position: fixed; inset: 0; background: var(--bg); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px; overflow: auto; }
+#overlay.open { display: flex; }
+.topbar { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: center; margin-bottom: 26px; font-size: 14px; color: var(--dim); }
+.tag { font-weight: 700; padding: 2px 10px; border-radius: 12px; color: #17211c; }
+.typing { width: fit-content; max-width: 100%; text-align: left; font-size: clamp(12px, 2.6vw, 30px); line-height: 1.25; }
+.tr { margin-bottom: 22px; white-space: pre; min-height: 2.6em; }
+.tr span { display: inline-block; width: 1ch; text-align: center; }
+.tr.next { opacity: .35; }
+.keys span { position: relative; }
+.real { color: var(--dim); margin-top: 2px; opacity: .6; }
+.c-sym { color: var(--sym); }
+.c-thumb { color: var(--thumb); }
+.c-umlaut { text-decoration: underline dotted; text-underline-offset: 4px; }
+.c-adaptive { color: var(--accent); text-decoration: underline wavy; text-underline-offset: 4px; }
+.c-offgrid, .c-enter { color: var(--faint); }
+.m1 { color: var(--ok); }
+.m2 { color: var(--bad); }
+.m2.blank { background: #6b3a3a; }
+.cursor { box-shadow: inset 0 -3px 0 var(--accent); }
+.board { margin: 8px 0 18px; display: grid; grid-template-columns: repeat(6, 44px) 18px repeat(6, 44px); gap: 3px; }
+.board div { height: 44px; background: var(--panel); border-radius: 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 16px; line-height: 1.1; }
+.board div small { font-size: 10px; color: var(--faint); }
+.board div.gap, .board div.none { background: transparent; }
+.board div.hit { background: var(--accent); color: #17211c; }
+.board div.hit small { color: #17211c; }
+.board.sym div:not(.gap):not(.none):not(.hit) { color: var(--sym); }
+.layerline { font-size: 12px; color: var(--dim); text-align: center; min-height: 18px; margin-bottom: 4px; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.rate { display: none; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 20px; }
+.rate.open { display: flex; }
+.rate .opts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.rate .word { font-size: 30px; }
+.result { width: 100%; max-width: 620px; }
+kbd { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; font: inherit; font-size: .9em; }
+@media (max-width: 640px) {
+  .board { grid-template-columns: repeat(6, minmax(0, 1fr)) 6px repeat(6, minmax(0, 1fr)); width: 100%; }
+  .board div { font-size: 13px; height: 36px; }
+  .grid { grid-template-columns: repeat(6, 21px) 6px repeat(6, 21px); }
+  .grid span { height: 22px; font-size: 12px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Layout Try-Out</h1>
+  <p class="lead">Keep your QWERTY muscle memory and your fingers make the moves of the layout you pick. Type the bright row; the dim row is the real text you are writing.</p>
+
+  <div class="row">
+    <div class="seg" id="mode" role="group" aria-label="Mode">
+      <button data-v="text">Type real text</button>
+      <button data-v="duel">KeyDuel: rate two layouts</button>
+    </div>
+    <div class="seg" id="board" role="group" aria-label="Keyboard">
+      <button data-v="split">Split (Moonlander, Voyager)</button>
+      <button data-v="regular">Regular ISO</button>
+      <button data-v="firmware">Already remapped by the keyboard</button>
+    </div>
+    <label id="thumbLabel">Thumb letter on <select id="thumbKey" aria-label="Thumb letter key"></select></label>
+  </div>
+
+  <h2 id="layoutsHeading">Layouts</h2>
+  <div id="layoutChips"></div>
+  <details id="customBox">
+    <summary>Add your own layout</summary>
+    <p class="note">Three rows, left and right hand separated by a space, with · for an empty key. An optional fourth line holds a right-thumb letter. The try-out site's spaced format also works.</p>
+    <textarea id="customInput" rows="4" spellcheck="false" placeholder="q.ouü vdclfß&#10;haei, gtrnsj&#10;käöyx bpmwz"></textarea>
+    <p><button id="customAdd">Add layout</button></p>
+  </details>
+  <div class="previews" id="previews"></div>
+  <p class="warn" id="warnings"></p>
+
+  <section id="textPanel">
+    <h2>Text</h2>
+    <div class="row">
+      <select id="textSelect" aria-label="Text"></select>
+    </div>
+    <p class="src" id="textSource"></p>
+    <textarea id="textInput" rows="7" spellcheck="false" aria-label="Text to type"></textarea>
+    <div class="row" style="margin-top:10px">
+      <label>Words <select id="omit">
+        <option value="none">Keep all</option>
+        <option value="qwerty">Skip words typed the same as on QWERTY</option>
+        <option value="layouts">Skip words typed the same on all chosen layouts</option>
+      </select></label>
+      <label>Order <select id="order">
+        <option value="keep">Keep</option>
+        <option value="shuffle">Shuffle</option>
+      </select></label>
+      <label id="compareLabel">Several layouts <select id="compare">
+        <option value="text">Whole text on each, in turn</option>
+        <option value="sentence">Take turns every sentence or line</option>
+        <option value="word">Take turns every word</option>
+      </select></label>
+    </div>
+    <p style="margin-top:16px"><button class="primary" id="startText">Start typing</button></p>
+  </section>
+
+  <section id="duelPanel" hidden>
+    <h2>Duel</h2>
+    <p class="note">The first layout you pick is A, the second is B. Type each word on A, then on B, then rate which felt better. Judge the finger movement, not the speed. The first 25 words are the quick check; carry on to 100 if the result is close.</p>
+    <div class="row">
+      <label>Word list <select id="duelLang"><option value="de">German</option><option value="en">English</option></select></label>
+      <label>Times per layout <select id="duelRepeats"><option>2</option><option selected>3</option><option>5</option></select></label>
+      <button class="primary" id="startDuel">Start or continue</button>
+      <button id="resetDuel">Clear these ratings</button>
+    </div>
+    <div id="duelResults"></div>
+    <div class="row" style="margin-top:12px">
+      <label>German share of the mix <input id="mixDe" type="number" min="0" max="100" step="5" value="50" style="width:80px">%</label>
+    </div>
+    <p id="mixResult" class="note" style="margin-top:8px"></p>
+  </section>
+
+  <h2>How keys map</h2>
+  <ul class="plain note">
+    <li><b>Letters:</b> keys are matched by position, so this works under any input source. On a split board, use your QWERTY layer with no layers toggled on.</li>
+    <li><b style="color:var(--sym)">Amber</b> is a symbol on your Sym layer. Press the key without holding anything, because holding your current layer key would send a different key. On a regular board you can hold Option for the real chord.</li>
+    <li><span class="c-umlaut">Dotted</span> is an umlaut on a layout with no umlaut key, typed on the vowel (ß on s). Option is optional.</li>
+    <li><b style="color:var(--thumb)">Blue</b> is a thumb letter. A left-thumb letter (r on Mithril DE and Vibranium-vv DE) goes on Space on split boards, the big left thumb key on your QWERTY layer, and space moves to Enter, the big right one, as on the real layout; line breaks are typed with Enter too. On regular keyboards it goes on left ⌘ on regular keyboards. A right-thumb letter goes on Enter or right Option. Pick another key next to the keyboard buttons. ⌘ turns fast rolls into shortcuts (⌘Space, ⌘W, ⌘Q); run <kbd>tryout/thumb-key.sh on</kbd> and pick F13 to use the ⌘ position safely, and <kbd>tryout/thumb-key.sh off</kbd> when you're done.</li>
+    <li><span class="c-adaptive">Wavy green</span> is an adaptive key: on Vibranium-vv DE, u right after a is typed on the ö key, which the firmware turns into u.</li>
+    <li><b>Outer columns:</b> layouts with a letter on the outer left column use Delete and left Shift on split boards, Tab and left Shift on regular ones. If both Shift keys hold letters, capitals count without Shift.</li>
+    <li><b>Already remapped by the keyboard:</b> for a board flashed with the layout (or a layer of it). Type normally; each character is compared with the text, as on TypeRacer. Thumb, layer and adaptive hints still show what the firmware expects.</li>
+    <li><b>□</b> is a letter that has no key on the grid, and any key counts for it.</li>
+    <li>Layouts in this list only carry the punctuation scored in the analysis. Anything else uses the Sym layer, so symbols compare fairly.</li>
+    <li>Home row mods can't be tried here. Shift+, and Shift+. appear as the shifted key, like any capital.</li>
+  </ul>
+
+  <h2>Credits</h2>
+  <p class="note">Idea and flow from <a href="https://keyboard-layout-try-out.pages.dev/">Keyboard Layout Try Out</a> by Paul Morris (<a href="https://gitlab.com/paulmorris/keyboard-layout-try-out">source</a>). This is a separate implementation that shares no code with it. Word lists, weights and scoring are from <a href="https://github.com/rpnfan/KeyDuel">KeyDuel</a> by Peter Paul, MIT licensed (see tryout/keyduel-LICENSE).</p>
+</main>
+
+<div id="overlay" role="dialog" aria-modal="true" aria-label="Typing">
+  <div class="topbar" id="topbar"></div>
+  <div class="rate" id="rate" aria-live="polite"></div>
+  <div class="typing" id="typing"></div>
+  <div class="layerline" id="layerline"></div>
+  <div class="board" id="liveBoard" aria-hidden="true"></div>
+  <div class="result" id="result"></div>
+  <div class="controls">
+    <button id="restart">Restart</button>
+    <button id="exit">Exit (Esc)</button>
+  </div>
+</div>
+<script>window.TRYOUT = /*DATA*/;</script>
+<script type="module">/*APP*/</script>
+</body>
+</html>
