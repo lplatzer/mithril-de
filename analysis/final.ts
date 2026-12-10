@@ -5,7 +5,7 @@ const de = mix([[corpus("deu_web_1m"), .5], [corpus("deu_wiki_1m"), .25], [corpu
 const en = mix([[corpus("eng_web_1m"), .5], [corpus("eng_wiki_1m"), .25], [corpus("eng_news_typical_1m"), .25]]);
 const code = corpus("code_public");
 const blends: [string, any][] = [["50/50", mix([[de, .5], [en, .5]])], ["40/60", mix([[de, .4], [en, .6]])], ["60/40", mix([[de, .6], [en, .4]])], ["40/35/25code", mix([[de, .4], [en, .35], [code, .25]])]];
-const pick = ["EnDeu-Y (recommended)", "EnDeu native", "AdNW native", "KOY native", "Noted native", "Your layer 8 (z for j)", "HD Promethium", "Enthium", "Graphite", "Gallium", "Canary", "Colemak-DH", "QWERTY"];
+const pick = ["EnDeu-Y", "EnDeu native", "AdNW native", "KOY native", "Noted native", "Your layer 8 (z for j)", "HD Promethium", "Enthium", "Graphite", "Gallium", "Canary", "Colemak-DH", "QWERTY"];
 const all = [...candidates, ...nativeUmlaut, final];
 const rows = pick.map(n => { const g = all.find(x => x.name === n)!; return { n, g, a: assignFrom(g.rows, g.thumb) }; });
 console.log("name".padEnd(26), blends.map(b => b[0].padStart(12)).join(""), "  DEsfb ENsfb codeSfb | DEpinky ENpinky | LSB  SFS | rollIn alt redir | vim");
@@ -22,7 +22,7 @@ for (const [label, w] of variants) {
   Object.assign(WEIGHTS, base, w);
   const b = blends[0][1];
   const ranked = nonThumb.map(g => ({ n: g.name, s: evaluate(assignFrom(g.rows), b).score })).sort((x, y) => x.s - y.s);
-  console.log(label.padEnd(12), ranked.slice(0, 5).map(r => r.n.replace(" (recommended)", "") + " " + r.s.toFixed(0)).join(", "));
+  console.log(label.padEnd(12), ranked.slice(0, 5).map(r => r.n + " " + r.s.toFixed(0)).join(", "));
 }
 Object.assign(WEIGHTS, base);
 const fa = assignFrom(final.rows);

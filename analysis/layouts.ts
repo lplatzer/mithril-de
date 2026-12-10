@@ -43,5 +43,5 @@ export const nativeUmlaut: Grid[] = [
   { name: "Noted native", family: "de+en", rows: ["zyuaq pbmlfj", "csieo dtnrhß", "vxüäö wg,.k"] },
   { name: "Bone native", family: "de+en", rows: ["jduax phlmwß", "ctieo bnrsgq", "fvüäö yz,.k"] },
 ];
-// The recommendation: EnDeu with y and ü swapped (fewer lateral stretches, y on a strong key).
-export const final: Grid = { name: "EnDeu-Y (recommended)", family: "de+en", rows: ["q.ouü vdclfß", "haei, gtrnsj", "käöyx bpmwz"] };
+// EnDeu-Y: EnDeu with y and ü swapped (fewer lateral stretches, y on a strong key). The first pick, before Mithril DE.
+export const final: Grid = { name: "EnDeu-Y", family: "de+en", rows: ["q.ouü vdclfß", "haei, gtrnsj", "käöyx bpmwz"] };
