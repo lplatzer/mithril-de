@@ -12,9 +12,9 @@ const groups: [string, string[]][] = [
   ["Code", readdirSync(`${import.meta.dirname}/data`).filter(d => d.startsWith("code_")).sort()],
 ];
 const have = (c: string) => existsSync(`${import.meta.dirname}/data/${c}/2-grams.txt`);
-const pick = ["EnDeu-Y (recommended)", "AdNW native", "KOY native", "Canary", "Enthium", "HD Promethium", "Your layer 8 (z for j)", "Graphite", "Colemak-DH", "QWERTY"];
+const pick = ["EnDeu-Y", "AdNW native", "KOY native", "Canary", "Enthium", "HD Promethium", "Your layer 8 (z for j)", "Graphite", "Colemak-DH", "QWERTY"];
 const all = [...candidates, ...nativeUmlaut, final];
-const lay = pick.map(n => ({ n: n.replace(" (recommended)", "").replace(" (z for j)", ""), a: assignFrom(all.find(x => x.name === n)!.rows, all.find(x => x.name === n)!.thumb) }));
+const lay = pick.map(n => ({ n: n.replace(" (z for j)", ""), a: assignFrom(all.find(x => x.name === n)!.rows, all.find(x => x.name === n)!.thumb) }));
 // Every non-thumb layout, for the rank of EnDeu-Y among layouts a normal board can type.
 const field = all.filter(g => !g.thumb && g.name !== "QWERTY").map(g => ({ n: g.name, a: assignFrom(g.rows) }));
 
@@ -37,10 +37,10 @@ for (const [g, list] of groups) {
   }
   const ranks = cs.map(c => {
     const s = field.map(f => ({ n: f.n, s: evaluate(f.a, corpus(c)).score })).sort((p, q) => p.s - q.s);
-    return `${s.findIndex(x => x.n === "EnDeu-Y (recommended)") + 1}/${s.length}`.padStart(13);
+    return `${s.findIndex(x => x.n === "EnDeu-Y") + 1}/${s.length}`.padStart(13);
   });
   console.log("EnDeu-Y rank".padEnd(14), ranks.join(""));
-  console.log("best non-thumb".padEnd(14), cs.map(c => field.map(f => ({ n: f.n, s: evaluate(f.a, corpus(c)).score })).sort((p, q) => p.s - q.s)[0].n.replace(" (recommended)", "").slice(0, 12).padStart(13)).join(""));
+  console.log("best non-thumb".padEnd(14), cs.map(c => field.map(f => ({ n: f.n, s: evaluate(f.a, corpus(c)).score })).sort((p, q) => p.s - q.s)[0].n.slice(0, 12).padStart(13)).join(""));
   console.log();
 }
 

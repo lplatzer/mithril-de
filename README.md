@@ -177,7 +177,6 @@ After changing `os/macos/lplatzer-layout.keylayout`, install it with `cp os/maco
 | `analysis/` | Scorer, candidates and corpus scripts. `node analysis/fetch-data.ts` and `node analysis/build-code-corpus.ts` (code from public repos pinned in the script; neither corpus is committed), then `node analysis/final.ts`; `node analysis/corpora.ts` compares results across corpora. `engine.ts` scores letters only; `full.ts` scores every typed character (punctuation, umlauts, symbol layer, thumb keys, combos, adaptive keys) and drives `symbols.ts`, `variants.ts` (Vibranium variants, about 5 min), `families.ts` (other Hands Down families, about 10 min) `proposal.ts` (final comparison) and `words.ts` (common words, one-handed or awkward) |
 | `nvim/` | Neovim changes to copy into `~/.config/nvim`. They map arrow keys, so they work on any layout |
 | `os/` | Input sources for the split boards: `lplatzer-layout` (macOS) and `lplatzer-us-umlaut` (Windows). Linux uses the stock EurKEY layout |
-| `archive/vibranium-oryx/` | The earlier Vibranium-vv Oryx experiment, with its notes |
 
 ## Later
 

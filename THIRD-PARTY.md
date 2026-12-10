@@ -9,9 +9,22 @@ Mithril DE is based on **Hands Down Mithril** by Alan Reiser, published in
 copies no code from it, only the letter arrangement, which it then changes (z↔j, x and q on keys, umlauts, ß,
 punctuation). The other Hands Down grids in `analysis/` are quoted for comparison, letters as published.
 
+## Other layouts in the analysis
+
+`analysis/layouts.ts` quotes the letter grids of other layouts for comparison, with umlauts dropped so every
+layout is scored the same way. No code is copied. The grids come from:
+
+- [rpnfan/Anymak](https://github.com/rpnfan/Anymak) `evaluation/symmetrical_german.txt` (MIT): Colemak-DH,
+  Canary, Graphite, Gallium, Focal, Sturdy, Engram, KOY, AdNW, KOU, XOY, Noted, Bone, Neo2, anymak:END, Pit-2.0,
+  QOU-1.2 and KOY30variant, each by its own authors;
+- [rpnfan/EnDeu](https://github.com/rpnfan/EnDeu) (MIT): EnDeu. EnDeu-Y, the layout this project used before
+  Mithril DE, is EnDeu with y and ü swapped;
+- [moutis/HandsDown](https://github.com/moutis/HandsDown) (GPL-3.0): the Hands Down families;
+- [Robitx/enthium](https://github.com/Robitx/enthium): Enthium.
+
 ## Firmware
 
-`firmware/`, `oryx/` and `archive/vibranium-oryx/` are QMK keymaps exported from ZSA Oryx and extended by
+`firmware/` and `oryx/` are QMK keymaps exported from ZSA Oryx and extended by
 `generator/mithril.ts`. QMK is GPL-2.0-or-later, and these files are distributed under the GPL-3.0.
 
 ## Corpora (not committed)

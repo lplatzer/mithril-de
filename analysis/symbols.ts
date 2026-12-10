@@ -80,7 +80,7 @@ for (const dir of CODE_DIRS) {
 }
 
 const all = [...candidates, ...nativeUmlaut, final];
-const pick = ["EnDeu-Y (recommended)", "AdNW native", "KOY native", "Canary", "Graphite", "Colemak-DH", "Your layer 8 (z for j)", "HD Promethium", "Enthium", "QWERTY"];
+const pick = ["EnDeu-Y", "AdNW native", "KOY native", "Canary", "Graphite", "Colemak-DH", "Your layer 8 (z for j)", "HD Promethium", "Enthium", "QWERTY"];
 for (const dir of CODE_DIRS) {
   console.log(`\n${dir}            letters only | with symbol layer: SFB  weighted  of which symbol  SFS | top same-finger pairs`);
   const rows = all.filter(g => pick.includes(g.name) || (!g.thumb && g.name !== "QWERTY")).map(g => {
@@ -88,10 +88,10 @@ for (const dir of CODE_DIRS) {
     return { g, old: evaluate(assignFrom(g.rows, g.thumb), corpus(dir)), s: score(m, dir) };
   });
   for (const r of rows.filter(r => pick.includes(r.g.name)).sort((p, q) => p.s.sfbW - q.s.sfbW))
-    console.log(r.g.name.replace(" (recommended)", "").replace(" (z for j)", "").padEnd(22), r.old.sfb.toFixed(2).padStart(10), "|", r.s.sfb.toFixed(2).padStart(22), r.s.sfbW.toFixed(2).padStart(9), r.s.sym.toFixed(2).padStart(16), r.s.sfs.toFixed(1).padStart(5), "|", r.s.top);
+    console.log(r.g.name.replace(" (z for j)", "").padEnd(22), r.old.sfb.toFixed(2).padStart(10), "|", r.s.sfb.toFixed(2).padStart(22), r.s.sfbW.toFixed(2).padStart(9), r.s.sym.toFixed(2).padStart(16), r.s.sfs.toFixed(1).padStart(5), "|", r.s.top);
   const nt = rows.filter(r => !r.g.thumb && r.g.name !== "QWERTY");
   const rankOld = [...nt].sort((p, q) => p.old.sfbW - q.old.sfbW).map(r => r.g.name);
   const rankNew = [...nt].sort((p, q) => p.s.sfbW - q.s.sfbW).map(r => r.g.name);
-  const e = "EnDeu-Y (recommended)";
+  const e = "EnDeu-Y";
   console.log(`EnDeu-Y rank among ${nt.length} layouts without a thumb letter, by weighted SFB: letters only ${rankOld.indexOf(e) + 1}, with symbols ${rankNew.indexOf(e) + 1}`);
 }
