@@ -170,7 +170,7 @@ After changing `os/macos/lplatzer-layout.keylayout`, install it with `cp os/maco
 | Path | What it is |
 |---|---|
 | `oryx/` | Latest Oryx sources (`<board>/REVISION` says which), fetched by `generator/fetch-oryx.ts`; `layouts.json` lists the layout ids |
-| `generator/mithril.ts` | Builds `cheatsheet/index.html`, `firmware/moonlander-mithril/`, `firmware/voyager-mithril/` and `os/windows/lplatzer-us-umlaut.klc` (from `generator/os-layouts.ts`; `node generator/check.ts` checks it) |
+| `generator/mithril.ts` | Builds `cheatsheet/index.html`, `firmware/moonlander-mithril/`, `firmware/voyager-mithril/` and the OS input sources `os/macos/lplatzer-layout.keylayout`, `os/windows/lplatzer-us-umlaut.klc` and `os/linux/lplatzer-us-umlaut` (all from the Right Alt table in `generator/os-layouts.ts`; `node generator/check.ts` checks them) |
 | `cheatsheet/index.html` | Every key to enter in Oryx, and what is still missing there |
 | `analysis/candidates.ts` | Mithril DE and its symbol layer, the single source for firmware, tryout and scores |
 | `tryout/` | Practise without flashing. Open `tryout/index.html`. Rebuild with `node tryout/build.ts`, verify with `node tryout/check.ts`. `node tryout/fetch-texts.ts` adds Wikinews articles and snippets of your own code (`texts-extra.json`; don't share the page afterwards). `tryout/thumb-key.sh on\|off` turns left ⌘ into F13 for a thumb letter on a laptop |
