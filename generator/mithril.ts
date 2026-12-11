@@ -12,7 +12,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync,
 import { homedir, tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { MITHRIL, MITHRIL_SYM } from "../analysis/candidates.ts";
-import { klcSplit } from "./os-layouts.ts";
+import { klcSplit, keylayout, xkbSymbols } from "./os-layouts.ts";
 
 const root = `${import.meta.dirname}/..`;
 const KM = "mithril";
@@ -503,7 +503,10 @@ for (const b of BOARDS) {
     : `firmware/${b.name}-mithril: generated; Mithril isn't in ${b.oryx ? "this board's Oryx layout" : "an Oryx layout for this board"} yet (${todo} keys to enter, see cheatsheet/index.html)`);
 }
 writeFileSync(`${root}/os/windows/lplatzer-us-umlaut.klc`, klcSplit());
-console.log("os/windows/lplatzer-us-umlaut.klc written");
+writeFileSync(`${root}/os/macos/lplatzer-layout.keylayout`, keylayout());
+mkdirSync(`${root}/os/linux`, { recursive: true });
+writeFileSync(`${root}/os/linux/lplatzer-us-umlaut`, xkbSymbols());
+console.log("os/windows/lplatzer-us-umlaut.klc, os/macos/lplatzer-layout.keylayout and os/linux/lplatzer-us-umlaut written");
 for (const w of warnings) console.log(`warning: ${w}`);
 
 // ---------- cheat sheet ----------
